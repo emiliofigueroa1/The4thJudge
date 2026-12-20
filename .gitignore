@@ -1,0 +1,17 @@
+.DS_Store
+.env*
+.venv/
+__pycache__/
+*.pyc
+*.class
+.classes/
+.runtime/
+cache/
+*.sqlite*
+*.db*
+*.log
+*.tmp
+.ranking.lock
+scorer-status.json
+decision-rankings.csv
+decision-rankings.html

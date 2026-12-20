@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fourth Judge • Decision archive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#f5f4ef;font:15px -apple-system,BlinkMacSystemFont,sans-serif}header,main,footer{max-width:1260px;margin:auto;padding:24px 4%}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #344046}b.brand{font:italic 900 22px Arial;letter-spacing:-1px}em{color:#f99872}small,footer,.muted{color:#afbcc4;font-size:13px;line-height:1.6}main{display:grid;grid-template-columns:30% 1fr;gap:4%}h1{font-size:clamp(22px,3vw,34px);letter-spacing:-1px;margin:8px 0}input,button{font:inherit;background:#1c242a;border:1px solid #344047;color:inherit;padding:10px 13px;border-radius:7px}button{cursor:pointer}button:hover,.active{background:#334249;border-color:#91bdb7}#q{width:100%;padding:14px}#list{max-height:74vh;overflow:auto;margin-top:12px}#list button{width:100%;text-align:left;display:block;border:0;border-bottom:1px solid #344047;border-radius:0;line-height:1.45;padding:13px}#list small{display:block}#tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0}.head,.line{display:grid;grid-template-columns:1fr 28% 1fr;align-items:center;text-align:center;gap:7px}.head{font-size:18px;font-weight:700;padding-bottom:14px}.line{border-top:1px solid #2b3439;padding:9px 0;font-variant-numeric:tabular-nums}.line strong:first-child,.head span:first-child{color:#ff9e76}.line strong:last-child,.head span:last-child{color:#72d9cf}.bar{height:4px;margin-top:6px;background:#293339}.bar i{display:block;height:100%;background:currentColor}.line strong:first-child i{margin-left:auto}dialog{color:inherit;background:#1c242a;border:1px solid #657987;border-radius:12px;max-width:min(600px,95vw)}dialog::backdrop{background:#000a}#fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}label{font-size:13px;text-transform:capitalize}label input{display:block;width:100%;margin-top:4px}a{color:#72d9cf}footer{border-top:1px solid #344047}#details{overflow-wrap:anywhere}@media(max-width:760px){main{display:block}#list{max-height:170px;margin-bottom:25px}.line{font-size:13px}.head{font-size:15px}}
+#scale{margin:18px 0;background:#1b2429;padding:16px;border-radius:10px}#scoreline{margin:12px 0 4px;font-size:21px}#scaleBar{display:flex;height:6px;background:#72d9cf;border-radius:6px;overflow:hidden}#scaleBar i{background:#ff9e76}#scale details{margin-top:10px}#scale summary{cursor:pointer}#breakdown{overflow:auto;max-height:400px}#breakdown table{font-size:13px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#breakdown td,#breakdown th{padding:7px;text-align:right;border-bottom:1px solid #344047}#breakdown :is(td,th):first-child{text-align:left}section{min-width:0}</style>
+<header><b class="brand"><em>04</em> FOURTH JUDGE</b><div id="counts"></div></header>
+<main><aside><input type="search" id="q" placeholder="Fighter, event or YYYY-MM-DD" aria-label="Search archive"><small>Up to 100 most recent matches</small><div id="list"></div></aside>
+<section id="panel"><small id="event"></small><h1 id="title"></h1><div id="summary"></div><div id="scale" hidden><div class="flex"><b>Scale B · Full fight</b><a href="/rankings" target="_blank">28 weights ↗</a></div>
+<div id="scoreline" class="flex"></div><div id="scaleBar"><i></i></div><small id="scaleInfo"></small>
+<details><summary>Points by statistic</summary><div id="breakdown"></div></details></div><div id="tabs"></div><div id="rows"></div><p id="hint" class="muted"></p><div class="flex" id="actions"></div><p id="details" class="muted"></p></section></main>
+<footer id="status"></footer>
+<dialog id="editor"><form id="form"><b id="who"></b><div id="fields"></div><div class="flex"><button type="button" onclick="$('editor').close()">Cancel</button><button>Save round</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id),api=async url=>(await fetch(url)).json()
+function el(tag,text,parent,cls){let n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+let info,data,id,round=0,seq=0
+async function statusInfo(){
+ info=await api('/info')
+ $('counts').textContent=info.counts.map((n,i)=>n.toLocaleString()+' '+['events','decisions','fighter-rounds'][i]).join('   /   ')
+ let log=info.last[0]
+ $('status').textContent='Local archive  •  Checks every six hours while running. '+(log?new Date(log.checked_utc).toLocaleString()+'  •  '+log.status:'Checking sources…')
+}
+async function search(){
+ let token=++seq, res=await api('/list?q='+encodeURIComponent($('q').value))
+ if(token!==seq)return
+ $('list').replaceChildren();$('panel').hidden=!res.length
+ if(!res.length){$('list').textContent='No matches';return}
+ for(let r of res){let btn=el('button',r.bout,$('list'));btn.dataset.key=r.fight_id;el('small',r.date+' · '+r.name,btn);btn.onclick=()=>select(r.fight_id)}
+ select(res[0].fight_id)
+}
+async function select(key,n=0){
+ id=key;let response=await api('/fight?id='+key);if(id!==key)return
+ data=response;round=n; refreshScale()
+ for(let btn of $('list').children)btn.classList.toggle('active',btn.dataset.key===key)
+ let f=data.fight
+ $('event').textContent=f.date+'  /  '+f.name+'  /  '+f.location
+ $('title').textContent=f.bout
+ $('summary').textContent=f.division+' · '+f.method+' · R'+f.end_round+' '+f.end_time
+ $('details').textContent='Referee '+(f.referee||'unknown')+' · '+f.time_format+' · '+f.details+' '
+ let a=el('a','UFCStats ↗',$('details'));a.href='https://ufcstats.com/fight-details/'+key;a.target='_blank';a.rel='noopener'
+ draw()
+}
+let scoreSeq=0
+async function refreshScale(){
+ if(!data || data.fight.fight_id!==id)return
+ const request=++scoreSeq, key=id
+ let result
+ try {result=await api('/scale?id='+encodeURIComponent(key))}catch{return}
+ if(request!==scoreSeq||key!==id)return
+ const {score,weights,status}=result, box=$('scale')
+ box.hidden=!score&&!result.message
+ if(box.hidden)return
+ $('scoreline').replaceChildren();$('breakdown').replaceChildren()
+ $('scaleBar').hidden=!score
+ if(!score){$('scaleInfo').textContent=result.message;return}
+ const fmt=x=>Number(x.toFixed(3)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3})
+ for(let i=0;i<2;i++){
+  let label=el('b',data.totals[i].fighter+'  '+fmt(i?score.second:score.first),$('scoreline'))
+  label.style.color=i?'#72d9cf':'#ff9e76'
+ }
+ $('scaleBar').firstElementChild.style.width=score.first+'%'
+ $('scaleInfo').textContent='100 shared points · '+status.decisions.toLocaleString()+' decisions with winners · Updated '+new Date(status.updated).toLocaleString()
+ let table=el('table','',$('breakdown')), header=table.insertRow()
+ for(let h of ['Factor','Weight','First','Second','Rule'])el('th',h,header)
+ for(let w of weights.slice().sort((a,b)=>b.points-a.points)){
+  let pick=score.allocation[w.position], row=table.insertRow()
+  let rule=pick==='?'?'Missing':pick==='='?'Tied':w.win_percent<50?'Lower':'Higher'
+  for(let value of [w.variable,fmt(w.points),fmt(w.points*(pick==='1'?1:pick==='2'?0:.5)),fmt(w.points*(pick==='2'?1:pick==='1'?0:.5)),rule])el('td',value,row)
+ }
+}
+setInterval(refreshScale,10000)
+function draw(){
+ let tabs=$('tabs'),rows=$('rows'),actions=$('actions')
+ tabs.replaceChildren();rows.replaceChildren();actions.replaceChildren()
+ for(let n of [0,...new Set(data.rounds.map(r=>r.round_no))]){
+ let btn=el('button',n?'Round '+n:'Fight totals',tabs,n===round?'active':'');btn.onclick=()=>{round=n;draw()}}
+ let pair=round?data.rounds.filter(r=>r.round_no===round):data.totals
+ let head=el('div','',rows,'head')
+ for(let [i,p] of data.totals.entries()){if(i)el('small','VS',head);el('span',p.fighter+' · '+p.result,head)}
+ $('hint').textContent=data.rounds.length?'Strike and takedown counts show landed / attempted. Bars compare landed counts or recorded values. A dash means unavailable. Select a round to edit.':'No round statistics available for this fight.'
+ if(!data.rounds.length)return
+ for(let [k,name] of Object.entries({significant:'Significant strikes',total:'Total strikes',knockdowns:'Knockdowns',takedowns:'Takedowns',submission_attempts:'Submission attempts',reversals:'Reversals',control_seconds:'Control',head:'Head',body:'Body',leg:'Leg',distance:'Distance',clinch:'Clinch',ground:'Ground'})){
+ let line=el('div','',rows,'line'),v=pair.map(p=>k in p?p[k]:p[k+'_landed'])
+ pair.forEach((p,i)=>{if(i)el('small',name,line)
+ let num=v[i],text=num==null?'—':k==='control_seconds'?Math.floor(num/60)+':'+String(num%60).padStart(2,'0'):k in p?num:num+' / '+(p[k+'_attempted']??'—')
+ let cell=el('strong',text,line),bar=el('div','',cell,'bar')
+ el('i','',bar).style.width=(v.includes(null)?0:100*num/(v[0]+v[1]||1))+'%'})
+ }
+ if(round)pair.forEach((r,i)=>el('button','Edit '+data.totals[i].fighter,actions).onclick=()=>edit(r,i))
+}
+function edit(r,i){
+ $('who').textContent=data.totals[i].fighter+' · Round '+round
+ $('fields').replaceChildren()
+ for(let m of info.metrics){let input=el('input','',el('label',m.replaceAll('_',' '),$('fields')));input.type='number';input.min=0;input.name=m;input.value=r[m]??''}
+ $('form').onsubmit=async e=>{
+ e.preventDefault();let values=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v===''?null:Number(v)]))
+ let reply=await (await fetch('/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...r,before:r,values})})).json()
+ if(!reply.saved)return alert(reply.error||'Save failed')
+ $('editor').close();select(id,round)}
+ $('editor').showModal()
+}
+$('q').oninput=search;statusInfo().then(search);setInterval(statusInfo,30000)
+</script></html>
