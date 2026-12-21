@@ -4,13 +4,31 @@ from urllib.parse import urlsplit, parse_qs
 from contextlib import closing
 import ranking_monitor as rankings
 import sys
+import predictor
 from collector import connect, ROOT, METRICS, PAIRS, sync
 
 def query(db,path):
     url=urlsplit(path)
     args=parse_qs(url.query)
     def rows(sql,*params): return list(map(dict,db.execute(sql,params)))
+    if url.path=='/api/divisions':
+        return predictor.roster(db)
+    if url.path=='/api/matchup':
+        return predictor.matchup(db,args['division'][0],args['a'][0],args['b'][0],int(args['limit'][0]))
+    if url.path=='/api/portrait':
+        predictor.attach_history(db)
+        row=db.execute('SELECT name FROM performance.profiles WHERE fighter_id=?',(args['id'][0],)).fetchone()
+        return predictor.portrait(row[0]) if row else {}
+    if url.path=='/api/elo':
+        with closing(sqlite3.connect(rankings.STORE.as_uri()+'?mode=ro',uri=True)) as model:
+            model.row_factory=sqlite3.Row
+            model.execute('BEGIN')
+            if 'id' in args:
+                return [dict(r) for r in model.execute('SELECT day,before,day_end FROM elo_history WHERE fighter_id=? ORDER BY day',(args['id'][0],))]
+            return [dict(r) for r in model.execute('SELECT * FROM leaderboard ORDER BY rating DESC,name,fighter_id')]
     if url.path=='/scale':
+        if not db.execute('SELECT 1 FROM main.fights WHERE fight_id=?',(args['id'][0],)).fetchone():
+            raise ValueError('Decision not found')
         if not rankings.STATUS.exists(): return dict(message='Calculating scores…')
         status=json.loads(rankings.STATUS.read_text())
         if status.get('error'):return dict(message='Scorer error: '+status['error'])
@@ -21,7 +39,8 @@ def query(db,path):
             score=score_db.execute('select * from scores where fight_id=?',(args['id'][0],)).fetchone()
             if not score:return dict(message='Waiting for the next scoring update…')
             weights=list(map(dict,score_db.execute('select * from current_weights order by position')))
-            return dict(status=status,score=dict(score),weights=weights)
+            changes=[dict(r) for r in score_db.execute('select before,change,day_end from elo_history where fight_id=? order by side',(args['id'][0],))]
+            return dict(status=status,score=dict(score),weights=weights,elo=changes)
     if url.path=='/list':
         term='%'+args.get('q',[''])[0].strip()[:100]+'%'
         return rows("""select fight_id,bout,name,date from fights join events using(event_id)
@@ -55,18 +74,23 @@ def edit(db,data):
                 db.execute(f'update rounds set {m}=? where fight_id=? and side=? and round_no=?',(v,*key))
 
 class Handler(BaseHTTPRequestHandler):
-    def send(self,data,code=200):
+    def send(self,data,code=200,mime=None):
         raw=isinstance(data,bytes)
         if not raw: data=json.dumps(data).encode()
         self.send_response(code)
-        self.send_header('Content-Type',('text/html' if raw else 'application/json')+'; charset=utf-8')
+        self.send_header('Content-Type',(mime or ('text/html' if raw else 'application/json'))+'; charset=utf-8')
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Frame-Options','DENY')
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.path=='/rankings': return self.send((ROOT/'decision-rankings.html').read_bytes())
+        route=urlsplit(self.path).path
+        if route=='/elo': return self.send((ROOT/'elo.html').read_bytes())
+        if route=='/predictor': return self.send((ROOT/'predictor.html').read_bytes())
+        if route in ('/predictor.css','/predictor.js'):
+            return self.send((ROOT/route[1:]).read_bytes(),mime='text/css' if route.endswith('.css') else 'text/javascript')
+        if self.path=='/rankings': return self.send((ROOT/'linear-weights.html').read_bytes())
         if self.path=='/': return self.send((ROOT/'index.html').read_bytes())
         try:
             with closing(connect()) as db: self.send(query(db,self.path))

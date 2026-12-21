@@ -15,3 +15,9 @@ cache/
 scorer-status.json
 decision-rankings.csv
 decision-rankings.html
+.classes-v2/
+.ratings.lock
+ratings-status.json
+linear-weights.csv
+linear-weights.html
+elo-rankings.csv

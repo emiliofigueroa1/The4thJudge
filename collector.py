@@ -5,32 +5,27 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
-DB = ROOT/'ufc.sqlite'
+DB = ROOT/'ufc.sqlite'  # Decision archive and scoring targets
+ALL_DB = ROOT/'all_fights.sqlite'  # Performance history for every method
 MIRROR = 'https://raw.githubusercontent.com/Greco1899/scrape_ufc_stats/main/ufc_'
 BASE = 'https://ufcstats.com/'
 DECISIONS = ('Decision - Unanimous', 'Decision - Split', 'Decision - Majority')
 PAIRS = ['significant','total','takedowns','head','body','leg','distance','clinch','ground']
 METRICS = ['knockdowns','submission_attempts','reversals','control_seconds'] + [
     name+'_'+suffix for name in PAIRS for suffix in ['landed','attempted']]
-def connect():
-    db=sqlite3.connect(DB,timeout=30)
+def connect(path=None):
+    db=sqlite3.connect(path or DB,timeout=30)
     db.execute('pragma foreign_keys=on')
     db.row_factory=sqlite3.Row
     return db
 
-def schema(db):
+def schema(db, *, decisions_only=True):
     cols=','.join(f'{m} INTEGER CHECK({m}>=0)' for m in METRICS)
     sums=','.join(f'CASE WHEN COUNT({m})=f.end_round THEN SUM({m}) END AS {m}' for m in METRICS)
     db.executescript(f"""
     CREATE TABLE IF NOT EXISTS events(event_id TEXT PRIMARY KEY,name TEXT UNIQUE,date TEXT,location TEXT,url TEXT);
     CREATE TABLE IF NOT EXISTS profiles(fighter_id TEXT PRIMARY KEY,name TEXT,nickname TEXT,height TEXT,weight TEXT,reach TEXT,stance TEXT,dob TEXT,url TEXT);
     CREATE TABLE IF NOT EXISTS fights(fight_id TEXT PRIMARY KEY,event_id TEXT REFERENCES events,bout TEXT,division TEXT,method TEXT,end_round INTEGER,end_time TEXT,time_format TEXT,referee TEXT,details TEXT,url TEXT,source TEXT);
-    CREATE TRIGGER IF NOT EXISTS decisions_insert BEFORE INSERT ON fights
-    WHEN NEW.method IS NULL OR NEW.method NOT IN {DECISIONS}
-    BEGIN SELECT RAISE(ABORT,'Only judge decisions allowed'); END;
-    CREATE TRIGGER IF NOT EXISTS decisions_update BEFORE UPDATE OF method ON fights
-    WHEN NEW.method IS NULL OR NEW.method NOT IN {DECISIONS}
-    BEGIN SELECT RAISE(ABORT,'Only judge decisions allowed'); END;
     CREATE INDEX IF NOT EXISTS event_fights ON fights(event_id);
     CREATE TABLE IF NOT EXISTS participants(fight_id TEXT REFERENCES fights,side INTEGER CHECK(side IN (1,2)),fighter TEXT,result TEXT,fighter_id TEXT REFERENCES profiles,PRIMARY KEY(fight_id,side));
     CREATE TABLE IF NOT EXISTS rounds(fight_id TEXT,side INTEGER,round_no INTEGER CHECK(round_no>0),{cols},PRIMARY KEY(fight_id,side,round_no), FOREIGN KEY(fight_id,side) REFERENCES participants);
@@ -45,6 +40,42 @@ def schema(db):
     SELECT e.date,e.name AS event,f.bout,p.fighter,p.result,r.*
     FROM rounds r JOIN participants p USING(fight_id,side) JOIN fights f USING(fight_id) JOIN events e USING(event_id);
     """)
+    if decisions_only:
+        db.executescript(f"""
+    CREATE TRIGGER IF NOT EXISTS decisions_insert BEFORE INSERT ON fights
+    WHEN NEW.method IS NULL OR NEW.method NOT IN {DECISIONS}
+    BEGIN SELECT RAISE(ABORT,'Only judge decisions allowed'); END;
+    CREATE TRIGGER IF NOT EXISTS decisions_update BEFORE UPDATE OF method ON fights
+    WHEN NEW.method IS NULL OR NEW.method NOT IN {DECISIONS}
+    BEGIN SELECT RAISE(ABORT,'Only judge decisions allowed'); END;
+        """)
+    db.execute('CREATE INDEX IF NOT EXISTS fighter_history ON participants(fighter_id, fight_id)')
+
+
+def project_decisions(db, history_file):
+    """Atomically copy new decision bouts. Existing corrections take priority."""
+    db.execute('ATTACH DATABASE ? AS history',(str(history_file),))
+    try:
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            db.execute("""CREATE TEMP TABLE incoming AS
+                SELECT fight_id FROM history.fights WHERE method IN (?,?,?)
+                AND NOT EXISTS (SELECT 1 FROM main.fights d WHERE d.fight_id=history.fights.fight_id)""", DECISIONS)
+            count=db.execute('SELECT count(*) FROM incoming').fetchone()[0]
+            if count:
+                for table in ('events','profiles'):
+                    db.execute(f'INSERT OR IGNORE INTO main.{table} SELECT * FROM history.{table}')
+                for table in ('fights','participants','rounds'):
+                    db.execute(f'INSERT INTO main.{table} SELECT * FROM history.{table} WHERE fight_id IN (SELECT fight_id FROM incoming)')
+                if db.execute("""SELECT 1 FROM incoming i LEFT JOIN main.participants p USING(fight_id)
+                    GROUP BY i.fight_id HAVING count(p.side)<>2 LIMIT 1""").fetchone():
+                    raise ValueError('Incomplete decision import')
+            db.execute('DROP TABLE incoming')
+        return count
+    finally:
+        db.execute('DETACH DATABASE history')
+
+
 def fetch(url):
     return subprocess.check_output(['curl','-fsSL','--max-time','90','--retry','1',url]).decode('utf-8-sig')
 
@@ -70,7 +101,7 @@ def add(db,table,data):
 
 def save(db,event_id,result,stats,source,profile_ids=None):
     event,bout,outcome,division,method,end,clock,fmt,ref,details,url=result
-    if method not in DECISIONS: raise ValueError("Unexpected non-decision")
+    if not method: raise ValueError("Missing method")
     fid=uid(url)
     names=bout.split(' vs. ')
     if len(names)!=2 or len(outcome.split('/'))!=2: raise ValueError(bout)
@@ -96,8 +127,8 @@ def archive(db,local=False):
         return [[clean(x) for x in r] for r in stream if r]
     results=rows('fight_results')
     known={r[0] for r in db.execute('select fight_id from fights')}
-    # The mirror supplies bulk CSVs. Only stage statistics for new decisions.
-    pending={(r[0],r[1]) for r in results if r[4] in DECISIONS and uid(r[-1]) not in known}
+    # The mirror supplies bulk CSVs. Stage every new bout once, including finishes.
+    pending={(r[0],r[1]) for r in results if uid(r[-1]) not in known}
     if not pending: return 0
     # Keep same-card rematches in source order until their round slices are split.
     results=[r for r in results if tuple(r[:2]) in pending]
@@ -128,7 +159,7 @@ def archive(db,local=False):
             stats=grouped[event,bout]
             take=2*int(result[5])
             grouped[event,bout]=stats[take:]
-            if result[4] not in DECISIONS or fid in known or event not in ids: continue
+            if fid in known or event not in ids: continue
             if not stats: raise ValueError('Archive not synchronized yet: '+bout)
             save(db,ids[event],result,stats[:take],'Greco1899',unique)
             known.add(fid)
@@ -153,7 +184,7 @@ def link_id(href):
 
 def parse_fight(doc,event_id,event,fid,db):
     method=label(doc.select_one('.b-fight-details__text-item_first')).partition(':')[2].strip()
-    if method not in DECISIONS: return False
+    if not method: return False
     people=doc.select('.b-fight-details__person')
     names=[label(p.select_one('a')) for p in people]
     results=[label(p.select_one('.b-fight-details__person-status')).upper() for p in people]
@@ -190,7 +221,7 @@ def direct(db):
     doc=page('statistics/events/completed?page=all')
     links=doc.select('a[href*="/event-details/"]')
     if not links: raise ValueError('No completed event list')
-    known={r[0] for r in db.execute('select event_id from events')}
+    known={r[0] for r in db.execute('select distinct event_id from fights')}
     added=0
     # Check the newest card again for late results, plus newly listed events.
     for i,link in enumerate(links):
@@ -205,30 +236,34 @@ def direct(db):
         with db:
             db.execute('INSERT OR IGNORE INTO events VALUES(?,?,?,?,?)',(key,name,date,meta[1],BASE+'event-details/'+key))
             for row in rows:
-                # UFCStats event rows label decisions U-DEC, S-DEC and M-DEC.
-                cells=row.select('td')
-                if len(cells)<8: raise ValueError('Unexpected event table')
-                method=label(cells[7]).upper()
-                if not re.search(r'\b(?:[USM]-DEC|DECISION)\b',method): continue
                 fid=link_id(row['data-link'])
                 if db.execute('select 1 from fights where fight_id=?',(fid,)).fetchone(): continue
                 if parse_fight(page('fight-details/'+fid),key,name,fid,db): added+=1
     return added
 
 def sync():
-    db=connect()
-    schema(db)
-    messages=[]
-    for title,task in [('UFCStats',direct),('Archive',archive)]:
-        try:
-            messages.append(f'{title} added {task(db)} fights')
-        except Exception as error:
-            messages.append(f'{title}: {str(error)[:180]}')
-    now=datetime.now(timezone.utc).isoformat(timespec='seconds')
-    status=' · '.join(messages)
-    with db: add(db,'sync_log',[now,status])
-    print(now,status,flush=True)
-    db.close()
+    from contextlib import closing
+    with closing(connect()) as decisions, closing(connect(ALL_DB)) as history:
+        schema(decisions)
+        schema(history,decisions_only=False)
+        messages=[]
+        # Bulk bootstrap first so a fresh installation need not crawl the entire site.
+        for title,task in [('Archive',archive),('UFCStats',direct)]:
+            try:
+                if task is direct and not history.execute('select 1 from fights limit 1').fetchone():
+                    messages.append('Waiting for initial archive')
+                    continue
+                messages.append(f'{title} added {task(history)} fights')
+            except Exception as error:
+                messages.append(f'{title}: {str(error)[:180]}')
+        added=project_decisions(decisions, ALL_DB)
+        messages.append(f'{added} new decisions')
+        now=datetime.now(timezone.utc).isoformat(timespec='seconds')
+        status=' · '.join(messages)
+        for db in (history,decisions):
+            with db: add(db,'sync_log',[now,status])
+        print(now,status,flush=True)
+
 
 if __name__=='__main__':
     sync()

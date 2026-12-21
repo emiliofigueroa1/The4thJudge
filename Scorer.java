@@ -2,7 +2,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 
-/** Scale B. The two fighters share 100 points. No overlap or margin adjustment. */
+/** Scale B.1. Each fighter earns up to 100 points independently. */
 public final class Scorer {
     public static final List<String> FIELDS = List.of(
         "significantStrikesLanded", "significantStrikesLandedToHead", "totalStrikesLanded",
@@ -16,48 +16,45 @@ public final class Scorer {
         "significantStrikesAttemptedAtDistance", "significantStrikesAttemptedToLegs",
         "priorDecisionWinStreak", "priorDecisionWins", "heightCm", "reachCm",
         "priorDecisionLosses", "ageAtFightYears");
-    public record Score(double first, double second, String allocations) {}
-    private final int[] weights = new int[FIELDS.size()]; // hundredths of a point
-    private final int[] rates; // hundredths of a percent
 
-    // Normalize the excess above 45%. Largest remainders make displayed weights sum to 100.
-    private Scorer(int[] percentages) {
-        rates = percentages.clone();
-        long sum = 0;
-        List<Integer> order = new ArrayList<>();
-        for (int i=0; i<rates.length; i++) {
-            if (rates[i]<0 || rates[i]>10000) throw new IllegalArgumentException("Invalid percentage");
-            weights[i] = Math.max(0, rates[i]-4500);
-            sum += weights[i];
-            order.add(i);
+    public record Score(double first, double second, double[] firstPoints, double[] secondPoints) {}
+    public record Factor(double points, double low, double high, boolean lowerPreferred) {
+        public Factor {
+            if (!Double.isFinite(points) || points<0 || points>100 ||
+                !Double.isFinite(low) || !Double.isFinite(high) || high<=low)
+                throw new IllegalArgumentException("Invalid linear scale");
         }
-        if (sum==0) throw new IllegalArgumentException("No factor exceeds 45%");
-        long[] remainder = new long[rates.length];
-        int left=10000;
-        for (int i : order) {
-            long numerator = weights[i]*10000L;
-            remainder[i] = numerator % sum;
-            weights[i] = (int)(numerator/sum);
-            left -= weights[i];
+
+        public double earned(double value) {
+            if (!Double.isFinite(value)) return 0.0;
+            double fraction = Math.min(1, Math.max(0, (value-low)/(high-low)));
+            return points * (lowerPreferred ? 1-fraction : fraction);
         }
-        order.sort(Comparator.comparingLong((Integer i)->remainder[i]).reversed());
-        for (int i=0; i<left; i++) weights[order.get(i)]++;
     }
 
-    /** Read the monitor's latest decision-rankings.csv by column name and statistic. */
+    private final Factor[] factors;
+
+    public Scorer(Factor[] factors) {
+        this.factors = factors.clone();
+        double sum = Arrays.stream(factors).mapToDouble(Factor::points).sum();
+        if (factors.length!=FIELDS.size() || Math.abs(sum-100)>1e-8)
+            throw new IllegalArgumentException("Expected 28 factors worth 100 points");
+    }
+
     public static Scorer load(Path file) throws IOException {
-        List<String> lines = Files.readAllLines(file);
-        int column = Arrays.asList(lines.get(0).split(",")).indexOf("Higher value win %");
-        int[] rates = new int[FIELDS.size()];
-        Arrays.fill(rates,-1);
-        if (column<0) throw new IOException("Missing percentage column");
-        for (String line : lines.subList(1,lines.size())) {
-            String[] row = line.split(",");
+        List<String> lines=Files.readAllLines(file);
+        List<String> header=Arrays.asList(lines.get(0).split(","));
+        Factor[] scale=new Factor[FIELDS.size()];
+        for (String line:lines.subList(1,lines.size())) {
+            String[] row=line.split(",");
             int i=FIELDS.indexOf(row[0]);
-            if (i<0 || rates[i]!=-1) throw new IOException("Unexpected field "+row[0]);
-            rates[i]=new java.math.BigDecimal(row[column]).movePointRight(2).intValueExact();
+            if (i<0 || scale[i]!=null) throw new IOException("Invalid factor "+row[0]);
+            scale[i]=new Factor(Double.parseDouble(row[header.indexOf("Points")]),
+                Double.parseDouble(row[header.indexOf("Low")]),Double.parseDouble(row[header.indexOf("High")]),
+                row[header.indexOf("Preferred")].equals("Lower"));
         }
-        return new Scorer(rates);
+        if (Arrays.asList(scale).contains(null)) throw new IOException("Incomplete model");
+        return new Scorer(scale);
     }
 
     private static double[] values(Fighter f) {
@@ -73,70 +70,63 @@ public final class Scorer {
         return out;
     }
 
-    public Score score(Fighter first, Fighter second) {
-        return score(values(first),values(second));
+    /** Counts in Fighter describe one fight. Convert them to per-15-minute rates. */
+    public double[] breakdown(Fighter fighter, double seconds) {
+        if (!(seconds>0) || !Double.isFinite(seconds)) throw new IllegalArgumentException("Invalid time");
+        double[] row=values(fighter);
+        for (int i=0;i<row.length;i++) {
+            String k=FIELDS.get(i);
+            if (k.contains("Landed") || k.contains("Attempted") || k.equals("controlTimeSeconds"))
+                row[i]*=900.0/seconds;
+        }
+        return breakdown(row);
     }
 
-    // Full database rows can also lack age, height, reach or historical records.
-    private static char compare(double a, double b) {
-        if (!Double.isFinite(a) || !Double.isFinite(b)) return '?';
-        return a==b ? '=' : (a>b ? '1' : '2');
-    }
-    private Score score(double[] first, double[] second) {
-        int units=0; // half-hundredths preserve exact splits of odd weights
-        StringBuilder allocation=new StringBuilder();
-        for (int i=0;i<weights.length;i++) {
-            char pick=compare(first[i],second[i]);
-            if (rates[i]<5000 && (pick=='1'||pick=='2')) pick=pick=='1'?'2':'1';
-            units+=weights[i]*(pick=='1'?2:pick=='2'?0:1);
-            allocation.append(pick);
-        }
-        return new Score(units/200.0,(20000-units)/200.0,allocation.toString());
+    public Score score(Fighter a, Fighter b) { return score(a,b,900); }
+
+    public Score score(Fighter a, Fighter b, double seconds) {
+        double[] x=breakdown(a,seconds), y=breakdown(b,seconds);
+        return new Score(total(x),total(y),x,y);
     }
 
-    private record Bout(String id, int winner, double[] a, double[] b) {}
-    private static double[] readValues(String[] row, int start) {
-        double[] result=new double[FIELDS.size()];
-        for(int i=0;i<result.length;i++){
-            String s=row[start+i];
-            result[i]=s.isEmpty()?Double.NaN:Double.parseDouble(s);
-        }
-        return result;
+    public static double total(double[] points) {
+        return Math.min(100,Arrays.stream(points).sum());
     }
-    /** Batch interface for the local monitor. Input is one TSV row per decision. */
+
+    // Database and predictor inputs are normalized before reaching this entry point.
+    public double[] breakdown(double[] values) {
+        if (values.length!=factors.length) throw new IllegalArgumentException("Wrong field count");
+        double[] points=new double[factors.length];
+        for (int i=0;i<points.length;i++) points[i]=factors[i].earned(values[i]);
+        return points;
+    }
+
+    /** Stream models and independent fighter rows so one JVM can replay the entire archive. */
     public static void main(String[] args) throws IOException {
         if (args.length==1 && args[0].equals("--fields")) {
             System.out.println(String.join("\t",FIELDS)); return;
         }
-        BufferedReader reader=new BufferedReader(new InputStreamReader(System.in));
+        Map<String,Scorer> models=new HashMap<>();
+        var reader=new BufferedReader(new InputStreamReader(System.in));
+        var out=new PrintWriter(System.out);
         int n=FIELDS.size();
-        int[] wins=new int[n], picks=new int[n], ties=new int[n], missing=new int[n], rates=new int[n];
-        List<Bout> bouts=new ArrayList<>();
-        for(String line;(line=reader.readLine())!=null;) {
+        for (String line;(line=reader.readLine())!=null;) {
             String[] row=line.split("\t",-1);
-            if(row.length!=2+2*n) throw new IOException("Wrong column count");
-            Bout f=new Bout(row[0],Integer.parseInt(row[1]),readValues(row,2),readValues(row,2+n));
-            bouts.add(f);
-            if(f.winner==0) continue; // judged draws have no training label
-            if(f.winner!=1 && f.winner!=2) throw new IOException("Unknown result");
-            for(int i=0;i<n;i++) {
-                char c=compare(f.a[i],f.b[i]);
-                if(c=='?') missing[i]++;
-                else if(c=='=') ties[i]++;
-                else {picks[i]++; if(c-'0'==f.winner) wins[i]++;}
+            if (row[0].equals("model")) {
+                Factor[] factors=new Factor[n];
+                for (int i=0;i<n;i++){
+                    int k=2+4*i;
+                    factors[i]=new Factor(Double.parseDouble(row[k]),Double.parseDouble(row[k+1]),
+                        Double.parseDouble(row[k+2]),row[k+3].equals("Lower"));
+                }
+                models.put(row[1],new Scorer(factors));
+                continue;
             }
-        }
-        for(int i=0;i<n;i++) {
-            if(picks[i]==0) throw new IOException("No comparable decisions for "+FIELDS.get(i));
-            rates[i]=(int)Math.round(10000.0*wins[i]/picks[i]);
-        }
-        Scorer model=new Scorer(rates);
-        PrintWriter out=new PrintWriter(System.out);
-        for(int i=0;i<n;i++)
-            out.println("W\t"+FIELDS.get(i)+"\t"+rates[i]+"\t"+wins[i]+"\t"+picks[i]+"\t"+ties[i]+"\t"+missing[i]+"\t"+model.weights[i]);
-        for(Bout f:bouts) {
-            Score result=model.score(f.a,f.b);
-            out.println("S\t"+f.id+"\t"+result.first+"\t"+result.second+"\t"+result.allocations);
+            if (row.length!=n+2) throw new IOException("Invalid row");
+            double[] values=new double[n];
+            for(int i=0;i<n;i++) values[i]=row[2+i].isEmpty()?Double.NaN:Double.parseDouble(row[2+i]);
+            double[] points=models.get(row[1]).breakdown(values);
+            out.println(total(points)+(row[0].equals("detail")?"\t"+Arrays.toString(points):""));
         }
         out.flush();
     }

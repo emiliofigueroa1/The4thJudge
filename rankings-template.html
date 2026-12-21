@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scale B • Decision rankings</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scale B.1 • Decision rankings</title>
 <style>body{background:#101417;color:#eff5f6;font:16px/1.5 -apple-system,sans-serif;margin:4% auto;width:min(1140px,93%)}h1{letter-spacing:-1px}b,td:nth-child(3){color:#72d9cf}small,p{color:#afbcc4}input{background:#1c242a;border:1px solid #45515a;color:white;border-radius:7px;padding:12px;font:inherit}div{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px;border-bottom:1px solid #334049}td:first-child,th:first-child{text-align:left}tr:hover{background:#27333a}</style>
-<b>FOURTH JUDGE &nbsp; / &nbsp; SCALE B</b><h1>28 factors share 100 points</h1>
-<p>@TOTAL@ decisions with a winner. Win rate measures how often the higher value won among comparable fights. The lower value earns the points below 50%. Ties and missing comparisons split the points equally.</p>
+<b>FOURTH JUDGE &nbsp; / &nbsp; SCALE B</b><h1>100 points per fighter</h1>
+<p>@TOTAL@ decisions with a winner. Win rate measures how often the higher value won among comparable fights. Each fighter earns points independently. Counts use a 15-minute pace, control uses seconds, and accuracy uses fractions. Higher earns full points at High, lower at Low. Missing values earn zero.</p>
 <input type="search" placeholder="Find a factor" aria-label="Search rankings" oninput="for(const r of document.querySelectorAll('tbody tr'))r.hidden=!r.innerText.toLowerCase().includes(this.value.toLowerCase())">
-<div><table><thead><tr><th>Fighter.java</th><th>Win rate</th><th>Points</th><th>Preferred</th><th>Wins / compared</th><th>Tied</th><th>Missing</th></tr></thead><tbody>@ROWS@</tbody></table></div>
-<p>Each weight is proportional to the percentage above 45, floored at zero. No overlap adjustments. Last calculated <time>@TIME@</time>.</p>
+<div><table><thead><tr><th>Fighter.java</th><th>Win rate</th><th>Points</th><th>Preferred</th><th>Low</th><th>High</th><th>Wins / compared</th></tr></thead><tbody>@ROWS@</tbody></table></div>
+<p>Each weight is proportional to the percentage above 45, floored at zero. Cutoffs use historical percentiles. No overlap adjustments. Last calculated <time>@TIME@</time>.</p>
 <script>let t=document.querySelector('time');t.textContent=new Date(t.textContent).toLocaleString()</script></html>

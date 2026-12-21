@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Career Elo · The 4th Judge</title>
+  <link rel="stylesheet" href="/predictor.css" />
+  <style>
+    .board {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin: 18px 0;
+      background: var(--panel);
+    }
+    table {
+      border-collapse: collapse;
+      white-space: nowrap;
+      width: 100%;
+      text-align: right;
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding: 14px 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    td:nth-child(2),
+    th:nth-child(2) {
+      text-align: left;
+    }
+    td:nth-child(2) {
+      font-weight: 650;
+    }
+    th {
+      background: #111419;
+    }
+    tr:hover {
+      background: #ffffff08;
+    }
+    td:first-child,
+    small,
+    p {
+      color: var(--muted);
+    }
+    .active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    input {
+      border: 1px solid #363b46;
+      border-radius: 9px;
+      padding: 11px;
+      width: 220px;
+    }
+    .tools {
+      flex-wrap: wrap;
+    }
+    p {
+      line-height: 1.55;
+    }
+    #more {
+      display: block;
+      margin: auto;
+    }
+    #more[hidden] {
+      display: none;
+    }
+    summary {
+      color: var(--accent);
+    }
+    .notice {
+      max-width: 830px;
+    }
+    #stats {
+      font-size: 13px;
+    }
+  </style>
+  <header>
+    <nav>
+      <a class="brand" href="/">4TH JUDGE</a><a href="/">Archive</a
+      ><a href="/predictor">Predictor</a><a aria-current="page" href="/elo">Elo</a
+      ><a href="/rankings" id="model">Weights ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="controls">
+      <h1>Career Elo</h1>
+      <div class="tools">
+        <input type="search" id="search" placeholder="Find a fighter" aria-label="Find a fighter" />
+        <select style="width: auto" id="sort" aria-label="Rank by">
+          <option value="rating">Performance Elo</option>
+          <option value="standard">Standard Elo</option>
+          <option value="peak">Peak performance Elo</option>
+        </select>
+      </div>
+    </section>
+    <p id="stats">Calculating ratings…</p>
+    <section class="board">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Fighter</th>
+            <th>Performance</th>
+            <th>Standard</th>
+            <th>Peak</th>
+            <th>W–L–D</th>
+            <th>NC</th>
+            <th>Last fight</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <button id="more" hidden>Show more</button>
+    <details>
+      <summary>How the rankings work</summary>
+      <div class="notice">
+        <p>
+          Everyone starts at 1,500. A win against a higher-rated opponent earns more points. Ratings
+          carry across divisions. The table includes retired fighters and records since the archive
+          began. Peak is the highest end-of-day performance rating, including the 1,500 starting
+          point.
+        </p>
+        <p>
+          Standard Elo uses results only. Performance Elo adjusts the size of the rating change by
+          at most 25% using the two independent performance scores. The replay uses earlier years to
+          set the scales, with ordinary updates during the first 200 decisions and until the next
+          calendar year. Draws count as half a win. No contests leave ratings unchanged.
+        </p>
+        <p>
+          Same-day fights use start-of-day ratings. An asterisk indicates a provisional identity
+          from a missing profile link. The record includes decisions and finishes. These historical
+          rankings depend on the dataset, opponents and scoring choices.
+        </p>
+      </div>
+    </details>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let data = [],
+      limit = 100;
+    function render() {
+      const key = $('sort').value,
+        q = $('search').value.toLowerCase().trim();
+      const list = [...data].sort((a, b) => b[key] - a[key] || a.name.localeCompare(b.name));
+      const matches = list
+        .map((f, i) => [f, i + 1])
+        .filter(([f]) => f.name.toLowerCase().includes(q));
+      const body = document.querySelector('tbody');
+      body.replaceChildren();
+      for (const [f, i] of matches.slice(0, limit)) {
+        const tr = body.insertRow();
+        for (const v of [
+          i,
+          f.name + (f.provisional ? ' *' : ''),
+          f.rating.toFixed(1),
+          f.standard.toFixed(1),
+          f.peak.toFixed(1),
+          [f.wins, f.losses, f.draws].join('–'),
+          f.nc,
+          f.last_date,
+        ])
+          tr.insertCell().textContent = v;
+        tr.cells[{ rating: 2, standard: 3, peak: 4 }[key]].className = 'active';
+      }
+      $('stats').textContent =
+        matches.length.toLocaleString() +
+        ' of ' +
+        data.length.toLocaleString() +
+        ' records · All divisions and fight methods · * Provisional identity';
+      $('more').hidden = limit >= matches.length;
+    }
+    $('more').onclick = () => {
+      limit += 100;
+      render();
+    };
+    $('search').oninput = $('sort').onchange = () => {
+      limit = 100;
+      render();
+    };
+    async function update() {
+      try {
+        const r = await fetch('/api/elo');
+        if (!r.ok) throw Error();
+        data = await r.json();
+        render();
+      } catch {
+        $('stats').textContent = 'Waiting for the local ratings monitor…';
+      }
+    }
+    update();
+    setInterval(update, 30000);
+  </script>
+</html>

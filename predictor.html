@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Matchup predictor · The 4th Judge</title>
+    <link rel="stylesheet" href="/predictor.css" />
+    <script defer src="/predictor.js"></script>
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24">
+        <path
+          d="M3 5h3c5 0 7 14 12 14h3m-3-3 3 3-3 3M3 19h3c2 0 3-2 4-4m4-6c1-2 2-4 4-4h3m-3-3 3 3-3 3"
+        />
+      </symbol>
+      <symbol id="swap" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4" /></symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+    </svg>
+    <header>
+      <nav>
+        <a class="brand" href="/" aria-label="The Fourth Judge home"
+          ><svg viewBox="0 0 43 32">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M1 25 16 2h7L8 25zm10 0L26 2h7L18 25zm10 0L36 2h7L28 25zm5 6 4-6h7l-4 6z"
+            /></svg
+          >4TH JUDGE</a
+        >
+        <a href="/">Fight archive</a><a href="/predictor" aria-current="page">Predictor</a>
+        <a href="/elo">Elo</a><a href="/rankings" target="_blank" id="model">Scale B.1 ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="controls">
+        <h1>Matchup predictor</h1>
+        <div class="tools">
+          <label class="select"
+            ><select aria-label="Weight class" id="division"></select
+            ><svg><use href="#down" /></svg
+          ></label>
+          <button id="random" title="Random matchup" aria-label="Random matchup">
+            <svg><use href="#shuffle" /></svg><span>Shuffle</span>
+          </button>
+        </div>
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <section id="stage" hidden>
+        <div class="hero">
+          <button class="corner red" id="a"></button>
+          <button class="corner blue" id="b"></button>
+          <div class="center">
+            <i>VS</i
+            ><button id="swapSides" aria-label="Swap fighters" title="Swap fighters">
+              <svg><use href="#swap" /></svg>
+            </button>
+          </div>
+        </div>
+        <section class="projection" aria-live="polite">
+          <div class="spread">
+            <span id="scoreA" class="number red"></span>
+            <div class="pick"><small>DECISION EDGE</small><strong id="pick"></strong></div>
+            <span id="scoreB" class="number blue"></span>
+          </div>
+          <div id="meter">
+            <div><i></i></div>
+            <div><b></b></div>
+          </div>
+          <div class="spread elo">
+            <span id="eloA"></span><a href="/elo">Career Elo ↗</a><span id="eloB"></span>
+          </div>
+          <div class="spread meta">
+            <span id="sampleA"></span><span>Scale B.1 · 100 points each</span
+            ><span id="sampleB"></span>
+          </div>
+        </section>
+        <div class="context">
+          <div id="meetings"></div>
+          <label class="select"
+            ><select aria-label="Performance history" id="period">
+              <option value="0">All fights</option>
+              <option value="5">Last 5 fights</option>
+              <option value="3">Last 3 fights</option></select
+            ><svg><use href="#down" /></svg
+          ></label>
+        </div>
+        <section class="comparison">
+          <div class="subhead">
+            <h2>Head to head</h2>
+            <div id="filters">
+              <button class="chosen">Key stats</button><button>Striking</button
+              ><button>Grappling</button><button>Profile</button><button>All 28</button>
+            </div>
+          </div>
+          <div id="names" class="row"></div>
+          <div id="stats"></div>
+          <div class="hint">
+            All fight methods · Counts and control time per 15 minutes · Accuracy across attempts ·
+            — means unavailable
+          </div>
+        </section>
+        <details>
+          <summary>How this projection works</summary>
+          <p>
+            This matchup estimates who would have the edge if it went to a decision. Performance
+            includes all recorded fight methods in this division, even losses by stoppage. Counts
+            are pooled over actual time fought and scaled to 15 minutes. The history filter changes
+            this sample only. Records, streaks, head-to-head results and Scale B weights use
+            decisions only. Age is calculated today.
+          </p>
+          <p>
+            Each fighter starts at zero. Every statistic earns points linearly up to its own cap.
+            Missing values earn zero. Elo follows all divisions and fight methods. It carries into
+            the next fight separately and is not added to the 100-point score. Neither number is a
+            win probability.
+          </p>
+          <p id="credits"></p>
+        </details>
+      </section>
+    </main>
+    <dialog id="picker">
+      <div class="spread">
+        <h2 id="pickerTitle">Select fighter</h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <p id="pool"></p>
+      <label class="search"
+        ><svg><use href="#search" /></svg
+        ><input
+          type="search"
+          id="query"
+          placeholder="Search name or nickname"
+          aria-label="Search fighters"
+      /></label>
+      <div id="results"></div>
+    </dialog>
+  </body>
+</html>
