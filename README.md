@@ -23,6 +23,10 @@ The repository contains source code only. The database, generated rankings and w
 
 Search a fighter, event, or date. Select a round, choose a fighter, then save any corrections. Blank means unknown. Control is stored in seconds. The totals recalculate from round entries. The database records each changed field in edits. Strike breakdowns are independent fields, so adjust associated totals when making corrections.
 
+## Local ingestion and optional S3
+
+After each collection, the project exports compressed tables for all fights and for decisions under `ingestion-data/`. Run `python3 ingestion.py` to export the current databases without scraping. AWS uploads are disabled by default. See [Ingestion and S3 setup](INGESTION.md) for release history, tests and optional cloud deployment.
+
 ## Storage and coverage
 
 Open ufc.sqlite in a SQLite editor or run `sqlite3 ufc.sqlite < examples.sql` in this folder. Back up the database with the collector stopped before bulk edits. The two views are fighter_totals and round_comparison. The source tables are events, fights, participants, profiles and rounds. Source order is stored as side 1 or 2. Do not infer corner color from it. Decisions, including available judge scores, appear as source text in fights.details.
@@ -35,7 +39,7 @@ The initial import uses [Greco1899's UFCStats archive](https://github.com/Greco1
 * `ufc.sqlite` is the editable decision archive. Each sync copies only unanimous, split and majority decisions, including judged draws. SQL triggers reject other methods. Repeating a sync preserves existing corrections.
 * `ratings.sqlite` is the rebuildable Scale B.1 and Elo cache. Existing Scale B files are retained separately. Only decision winners train the percentages used to set factor weights.
 
-The matchup predictor asks who would have the edge **if a match went to the judges**. Select two fighters in the same division. Performance estimates pool the actual seconds fought across all, the last five or the last three recorded bouts in that division, including losses and partial rounds. Missing metrics contribute neither counts nor time. A decision uses its editable copy once. The source copy stays intact. Historical head-to-head results and the four decision record factors use only decisions. The predictor gives no credit for missing decision records. Profiles without reliable IDs and bouts without a recognized division cannot be linked to a division matchup. The archive and score endpoints never show individual finishes.
+The matchup predictor asks who would have the edge **if a match went to the judges**. Select two fighters in the same division. Performance estimates pool the actual seconds fought across all, the last five or the last three recorded bouts across all divisions without any division weighting, including losses and partial rounds. Missing metrics contribute neither counts nor time. A decision uses its editable copy once. The source copy stays intact. Historical head-to-head results and the four decision record factors use only decisions. The predictor gives no credit for missing decision records. A recognized division determines roster eligibility. Once selected, each fighter contributes all bouts linked by fighter ID, including catchweight and unclassified bouts. The archive and score endpoints never show individual finishes.
 
 Run `python3 -m unittest test_split test_ratings` for offline tests using temporary databases.
 

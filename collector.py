@@ -258,6 +258,12 @@ def sync():
                 messages.append(f'{title}: {str(error)[:180]}')
         added=project_decisions(decisions, ALL_DB)
         messages.append(f'{added} new decisions')
+        try:
+            from ingestion import run
+            messages.append(run())
+        except Exception as error:
+            # Keep collection available offline. The next sync retries publication.
+            messages.append(f'Ingestion failed ({type(error).__name__}). Run ingestion.py for details.')
         now=datetime.now(timezone.utc).isoformat(timespec='seconds')
         status=' · '.join(messages)
         for db in (history,decisions):

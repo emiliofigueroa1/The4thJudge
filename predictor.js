@@ -220,7 +220,7 @@ function render(data) {
         (count - left - right ? '–' + (count - left - right) : ''),
     );
     m.append('  /  Last met by decision ' + data.meetings[0].date);
-  } else add(m, 'b', 'No prior decision together in this division');
+  } else add(m, 'b', 'No prior decision together');
   if (data.fighters.some((f) => f.measured < 3)) m.append('  ·  Small sample');
   renderRows();
 }
@@ -284,7 +284,7 @@ function listChoices() {
     add(
       label,
       'small',
-      f.count + ' fight' + (f.count === 1 ? '' : 's') + ' · Last in ' + f.last.slice(0, 4),
+      f.count + ' career fight' + (f.count === 1 ? '' : 's') + ' · Last in ' + f.last.slice(0, 4),
     );
     if (f.id === state.pair[state.editing].id) add(row, 'em', 'Selected');
     row.onclick = () => {

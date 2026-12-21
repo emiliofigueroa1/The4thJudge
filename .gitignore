@@ -21,3 +21,6 @@ ratings-status.json
 linear-weights.csv
 linear-weights.html
 elo-rankings.csv
+
+ingestion-data/
+/03-storing/ingestion-data

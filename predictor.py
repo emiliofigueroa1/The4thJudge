@@ -37,15 +37,16 @@ def attach_history(db):
 def roster(db):
     attach_history(db)
     groups = {d:{} for d in DIVISIONS}
-    for r in db.execute("""SELECT f.division,p.fighter_id,p.fighter,pr.nickname,e.date
+    for r in db.execute("""SELECT f.division,p.fighter_id,p.fighter,pr.nickname,e.date,
+        count(*) OVER (PARTITION BY p.fighter_id) AS career_count,
+        max(e.date) OVER (PARTITION BY p.fighter_id) AS career_last
         FROM performance.participants p JOIN performance.fights f USING(fight_id)
         JOIN performance.events e USING(event_id) JOIN performance.profiles pr USING(fighter_id)
         ORDER BY e.date DESC"""):
-        group = division(r['division'])
+        group = division(r['division'] or '')
         if group:
-            item = groups[group].setdefault(r['fighter_id'], dict(id=r['fighter_id'],name=r['fighter'],
-                nickname=r['nickname'] or '',last=r['date'],count=0))
-            item['count'] += 1
+            groups[group].setdefault(r['fighter_id'], dict(id=r['fighter_id'],name=r['fighter'],
+                nickname=r['nickname'] or '',last=r['career_last'],count=r['career_count']))
     return [dict(name=k,limit=DIVISIONS[k],fighters=list(v.values())) for k,v in groups.items() if len(v)>1]
 
 
@@ -90,12 +91,12 @@ def matchup(db,group,left,right,limit):
           LEFT JOIN {schema}.rounds r USING(fight_id,side)
           WHERE p.fighter_id IN (?,?) AND {condition} GROUP BY p.fight_id,p.side"""
     sql=source('main','f.method IN (?,?,?)')+' UNION ALL '+source(
-        'performance','f.method NOT IN (?,?,?) AND NOT EXISTS (SELECT 1 FROM main.fights d WHERE d.fight_id=f.fight_id)')
+        'performance','NOT EXISTS (SELECT 1 FROM main.fights d WHERE d.fight_id=f.fight_id)')
     sql+=' ORDER BY 3 DESC,4'
-    for row in db.execute(sql,(left,right,*DECISIONS)*2):
-        if division(row['division'])==group:
-            history[row['fighter_id']].append(row)
-    if not all(history.values()):
+    # Division determines eligibility only. Apply any recent-bout limit after pooling.
+    for row in db.execute(sql,(left,right,*DECISIONS,left,right)):
+        history[row['fighter_id']].append(row)
+    if not all(any(division(r['division'] or '')==group for r in rows) for rows in history.values()):
         raise ValueError('Both fighters need a fight in this division')
     opposing = {r['fight_id'] for r in history[right]}
     meetings = [dict(date=r['date'],result=r['result'],method=r['method']) for r in history[left]

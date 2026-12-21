@@ -67,6 +67,22 @@ class SplitTests(unittest.TestCase):
             self.db.execute("UPDATE rounds SET control_seconds=8 WHERE fight_id='1' AND side=1")
         self.assertEqual(predictor.matchup(self.db,'Lightweight','a','b',0)['fighters'][0]['values']['controlTimeSeconds'],40)
 
+    def test_career_includes_other_divisions_and_keeps_roster_eligibility(self):
+        with closing(c.connect(self.full)) as h, h:
+            h.execute("UPDATE fights SET division='Featherweight Bout' WHERE fight_id='2'")
+        groups = {g['name']:g['fighters'] for g in predictor.roster(self.db)}
+        for group,opponent in [('Lightweight','b'),('Featherweight','c')]:
+            profile = next(f for f in groups[group] if f['id']=='a')
+            self.assertEqual(profile['count'],2)
+            self.assertEqual(profile['last'],'2025-01-02')
+            m = predictor.matchup(self.db,group,'a',opponent,0)
+            fighter = m['fighters'][0]
+            self.assertEqual((fighter['used'],fighter['measured'],fighter['seconds']),(2,2,360))
+            self.assertEqual(fighter['values']['takedownsAttempted'],30)
+            self.assertEqual(fighter['record'],[1,0,0])
+        with self.assertRaises(ValueError):
+            predictor.matchup(self.db,'Lightweight','a','c',0)
+
     def test_partial_round_time(self):
         self.assertEqual(predictor.seconds(dict(end_time='1:07',end_round=3,time_format='3 Rnd (5-5-5)')),667)
 

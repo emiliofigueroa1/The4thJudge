@@ -6,8 +6,8 @@ A linear scale determines how much of each maximum the fighter earns.
 The two scores can sum to more than 100. Neither is a win probability.
 
 Decision winners determine the weights. All fight methods contribute to
-scale thresholds and Elo. The matchup predictor uses the selected
-division for its performance sample. Career Elo follows fighters across
+scale thresholds and Elo. The selected division filters the roster.
+The predictor pools performance across divisions. Career Elo follows fighters across
 divisions.
 
 ## Scale B.1

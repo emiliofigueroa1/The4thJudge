@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Two private, versioned buckets for The4thJudge fight data
+Resources:
+  AllFights:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      VersioningConfiguration:
+        Status: Enabled
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  Decisions:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      VersioningConfiguration:
+        Status: Enabled
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  PublisherPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Publish fight data and read the current release pointer
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: s3:ListBucket
+            Resource: !GetAtt AllFights.Arn
+          - Effect: Allow
+            Action: s3:GetObject
+            Resource: !Sub '${AllFights.Arn}/v1/latest.json'
+          - Effect: Allow
+            Action: s3:PutObject
+            Resource:
+              - !Sub '${AllFights.Arn}/v1/*'
+              - !Sub '${Decisions.Arn}/v1/*'
+Outputs:
+  AllBucket:
+    Value: !Ref AllFights
+  DecisionBucket:
+    Value: !Ref Decisions
+  PublisherPolicyArn:
+    Value: !Ref PublisherPolicy
