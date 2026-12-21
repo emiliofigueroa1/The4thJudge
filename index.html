@@ -5,12 +5,19 @@
 #scale{margin:18px 0;background:#1b2429;padding:16px;border-radius:10px}#scoreline{margin:12px 0 4px;font-size:21px}#scaleBar{display:flex;height:6px;background:#72d9cf;border-radius:6px;overflow:hidden}#scaleBar i{background:#ff9e76}#scale details{margin-top:10px}#scale summary{cursor:pointer}#breakdown{overflow:auto;max-height:400px}#breakdown table{font-size:13px;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#breakdown td,#breakdown th{padding:7px;text-align:right;border-bottom:1px solid #344047}#breakdown :is(td,th):first-child{text-align:left}section{min-width:0}#scaleBar{background:transparent;gap:20px;margin-bottom:10px}
 #scaleBar div{flex:1;background:#353d41}#scaleBar b,#scaleBar i{display:block;height:100%}
 #scaleBar b{background:#72d9cf;margin-left:auto}#eloInfo{font-size:13px;margin:6px 0}
+
+#version{font:inherit;font-weight:650;background:#10191d;color:#85e5d8;border:1px solid #445659;border-radius:7px;padding:9px;max-width:100%}
+#card{margin:13px 0}#card button{font-size:14px;padding:12px 6px;flex:1;min-width:90px;font-variant-numeric:tabular-nums}
+#card .flex{margin:10px 0}#card small{display:block}#card b{font-size:15px}
+#judges{margin:12px 0}#judges table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+#judges td,#judges th{border-bottom:1px solid #344046;padding:9px 4px}
 </style>
 <header><b class="brand"><em>04</em> FOURTH JUDGE</b><a href="/predictor">Matchup predictor ↗</a><a href="/elo">Elo rankings ↗</a><div id="counts"></div></header>
 <main><aside><input type="search" id="q" placeholder="Fighter, event or YYYY-MM-DD" aria-label="Search archive"><small>Up to 100 most recent matches</small><div id="list"></div></aside>
-<section id="panel"><small id="event"></small><h1 id="title"></h1><div id="summary"></div><div id="scale" hidden><div class="flex"><b>Scale B.1 · Independent scores</b><a href="/rankings" target="_blank">28 weights ↗</a></div>
+<section id="panel"><small id="event"></small><h1 id="title"></h1><div id="summary"></div><div id="scale" hidden><div class="flex"><select aria-label="Scoring model" id="version"></select><a href="/rankings" target="_blank">Royce weights ↗</a></div>
+<div id="card"></div><div id="judges"></div>
 <div id="scoreline" class="flex"></div><div id="scaleBar"><div><i></i></div><div><b></b></div></div><div class="flex" id="eloInfo"></div><small id="scaleInfo"></small>
-<details><summary>Points by statistic</summary><div id="breakdown"></div></details></div><div id="tabs"></div><div id="rows"></div><p id="hint" class="muted"></p><div class="flex" id="actions"></div><p id="details" class="muted"></p></section></main>
+<details id="pointDetails"><summary>Points by statistic</summary><div id="breakdown"></div></details></div><div id="tabs"></div><div id="rows"></div><p id="hint" class="muted"></p><div class="flex" id="actions"></div><p id="details" class="muted"></p></section></main>
 <footer id="status"></footer>
 <dialog id="editor"><form id="form"><b id="who"></b><div id="fields"></div><div class="flex"><button type="button" onclick="$('editor').close()">Cancel</button><button>Save round</button></div></form></dialog>
 <script>
@@ -29,11 +36,12 @@ async function search(){
  $('list').replaceChildren();$('panel').hidden=!res.length
  if(!res.length){$('list').textContent='No matches';return}
  for(let r of res){let btn=el('button',r.bout,$('list'));btn.dataset.key=r.fight_id;el('small',r.date+' · '+r.name,btn);btn.onclick=()=>select(r.fight_id)}
- select(res[0].fight_id)
+ const initial=new URLSearchParams(location.search).get('fight')
+ select(res.find(r=>r.fight_id===initial)?.fight_id||res[0].fight_id)
 }
 async function select(key,n=0){
  id=key;let response=await api('/fight?id='+key);if(id!==key)return
- data=response;round=n; refreshScale()
+ data=response;round=n||($('version').value==='hughes'?1:0); refreshScale()
  for(let btn of $('list').children)btn.classList.toggle('active',btn.dataset.key===key)
  let f=data.fight
  $('event').textContent=f.date+'  /  '+f.name+'  /  '+f.location
@@ -44,14 +52,52 @@ async function select(key,n=0){
  draw()
 }
 let scoreSeq=0
+function chooseRound(n){round=n;draw();refreshScale()}
+function renderCard(rounds){
+ const root=$('card'), judges=$('judges')
+ const wins=[0,0]
+ for(const r of rounds)if(r.first!==r.second)wins[r.first>r.second?0:1]++
+ const complete=rounds.length===data.fight.end_round
+ el('b',complete?'Rounds won  ·  '+wins.join(' – '):'Incomplete round coverage',root)
+ el('small','Higher score wins each round. Ties stay even. No inferred 10–8s or deductions.',root)
+ const strip=el('div','',root,'flex')
+ const selected=rounds.find(r=>r.round_no===round)||rounds[0]
+ for(const r of rounds){
+  const btn=el('button','R'+r.round_no,strip,r===selected?'active':'')
+  el('small',r.first.toFixed(2)+' / '+r.second.toFixed(2),btn)
+  btn.onclick=()=>chooseRound(r.round_no)
+ }
+ const n=selected.round_no
+ el('b','Round '+n+' · Judges',judges)
+ const votes=JSON.parse(selected.votes)
+ if(votes.length){
+  const table=el('table','',judges), header=table.insertRow()
+  for(const label of ['Judge',...data.totals.map(p=>p.fighter)])el('th',label,header)
+  for(const vote of votes){
+   const line=table.insertRow()
+   for(const v of [vote.judge,vote.first,vote.second])el('td',v,line)
+  }
+  const source=votes[0].source
+  if(/^https?:\/\//.test(source)){
+   const a=el('a','Card source ↗',judges)
+   a.href=source;a.target='_blank';a.rel='noopener noreferrer'
+  }else el('small',source,judges)
+ }else el('small','No matched card for this round. The statistical scores are shown below.',judges)
+ return selected
+}
 async function refreshScale(){
  if(!data || data.fight.fight_id!==id)return
  const request=++scoreSeq, key=id
  let result
- try {result=await api('/scale?id='+encodeURIComponent(key))}catch{return}
+ const version=$('version').value
+ try {result=await api('/scale?id='+encodeURIComponent(key)+'&model='+version)}catch{result={message:'Score unavailable'}}
  if(request!==scoreSeq||key!==id)return
- const {score,weights,status}=result, box=$('scale')
- box.hidden=!score&&!result.message
+ const {weights,status}=result, box=$('scale')
+ $('card').replaceChildren();$('judges').replaceChildren()
+ let score=result.score
+ if(result.rounds?.length)score=renderCard(result.rounds)
+ $('pointDetails').hidden=!score
+ box.hidden=false
  if(box.hidden)return
  $('scoreline').replaceChildren();$('breakdown').replaceChildren()
  $('eloInfo').replaceChildren(); $('scaleBar').style.display=score?'flex':'none'
@@ -64,13 +110,14 @@ async function refreshScale(){
  $('scaleBar').querySelector('i').style.width=score.first+'%'
  $('scaleBar').querySelector('b').style.width=score.second+'%'
  for(let entry of result.elo)el('span','Pre-fight Elo '+entry.before.toFixed(1)+'  ('+(entry.change>=0?'+':'')+entry.change.toFixed(1)+')',$('eloInfo'))
- $('scaleInfo').textContent='15-minute pace · '+status.decisions.toLocaleString()+' decisions with winners · Updated '+new Date(status.updated).toLocaleString()
+ $('scaleInfo').textContent=(version==='hughes'?'Round '+score.round_no+' · ':'Whole fight · ')+weights.length+' factors · '+status.decisions.toLocaleString()+(version==='hughes'?' rounds with a judge majority':' decisions with winners')+(version==='gracie'?'':' · 2011+ calibration')+' · Counts at 15-minute pace'
+ if(version!=='gracie')el('small','Defense measures the share of opposing significant strikes and takedowns that failed.', $('breakdown'))
  let table=el('table','',$('breakdown')), header=table.insertRow()
- for(let h of ['Factor','Cap','First','Second','Preferred'])el('th',h,header)
+ for(let h of ['Factor','Max pts','First','Second','Higher won','Wins / cases','Full credit'])el('th',h,header)
  let [a,b]=JSON.parse(score.breakdown)
  for(let w of weights.slice().sort((a,b)=>b.points-a.points)){
   let row=table.insertRow()
-  for(let value of [w.variable,fmt(w.points),fmt(a[w.position]),fmt(b[w.position]),w.preferred])el('td',value,row)
+  for(let value of [w.variable,fmt(w.points),fmt(a[w.position]),fmt(b[w.position]),w.win_percent.toFixed(2)+'%',w.wins+' / '+w.comparable,fmt(w.preferred==='Lower'?w.low:w.high)])el('td',value,row)
  }
 }
 setInterval(refreshScale,10000)
@@ -78,7 +125,8 @@ function draw(){
  let tabs=$('tabs'),rows=$('rows'),actions=$('actions')
  tabs.replaceChildren();rows.replaceChildren();actions.replaceChildren()
  for(let n of [0,...new Set(data.rounds.map(r=>r.round_no))]){
- let btn=el('button',n?'Round '+n:'Fight totals',tabs,n===round?'active':'');btn.onclick=()=>{round=n;draw()}}
+ if(!n&&$('version').value==='hughes')continue
+ let btn=el('button',n?'Round '+n:'Fight totals',tabs,n===round?'active':'');btn.onclick=()=>chooseRound(n)}
  let pair=round?data.rounds.filter(r=>r.round_no===round):data.totals
  let head=el('div','',rows,'head')
  for(let [i,p] of data.totals.entries()){if(i)el('small','VS',head);el('span',p.fighter+' · '+p.result,head)}
@@ -104,5 +152,23 @@ function edit(r,i){
  $('editor').close();select(id,round)}
  $('editor').showModal()
 }
-$('q').oninput=search;statusInfo().then(search);setInterval(statusInfo,30000)
+async function init(){
+ const models=await api('/api/models')
+ for(const [i,m] of models.entries()){
+  const label=['28 · Fight','34 · Fight','27 · Rounds'][i]||'Planned'
+  const option=new Option(m.name+' · '+label,m.key||'')
+  option.disabled=!m.key
+  $('version').add(option)
+ }
+ const requested=new URLSearchParams(location.search).get('model')||localStorage.getItem('judge-model')
+ $('version').value=models.some(m=>m.key&&m.key===requested)?requested:'gracie'
+ $('version').onchange=()=>{
+  const key=$('version').value
+  localStorage.setItem('judge-model',key)
+  history.replaceState(null,'','/?'+new URLSearchParams({model:key,q:$('q').value,fight:id||''}))
+  if(data)chooseRound(key==='hughes'?1:0)
+ }
+ $('q').value=new URLSearchParams(location.search).get('q')||''; $('q').oninput=search;await statusInfo();search();setInterval(statusInfo,30000)
+}
+init()
 </script></html>

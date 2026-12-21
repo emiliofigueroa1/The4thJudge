@@ -11,6 +11,9 @@ const normalize = (s) =>
     .toLowerCase();
 const display = (n) => n.toFixed(3).replace(/0$/, '');
 const labels = {
+  knockdowns: 'Knockdowns', takedownsLanded: 'Successful takedowns',
+  submissionAttempts: 'Submission attempts', reversals: 'Reversals',
+  takedownAccuracy: 'Takedown accuracy', opponentAttackFailureRate: 'Opponent attacks unsuccessful',
   significantStrikesLanded: 'Significant strikes landed',
   significantStrikesAttempted: 'Significant strikes attempted',
   totalStrikesLanded: 'Total strikes landed',
@@ -51,8 +54,8 @@ const keyStats = [
   'priorDecisionWinRate()',
 ];
 function category(k) {
-  if (k.startsWith('control') || k.startsWith('takedowns')) return 'Grappling';
-  if (k.includes('Strike')) return 'Striking';
+  if (k.startsWith('control') || k.startsWith('takedown') || ['submissionAttempts','reversals'].includes(k)) return 'Grappling';
+  if (k.includes('Strike') || ['knockdowns','opponentAttackFailureRate'].includes(k)) return 'Striking';
   return 'Profile';
 }
 function format(k, v) {
@@ -151,7 +154,7 @@ function renderRows() {
   const { filter } = state;
   let factors = state.data.factors;
   if (filter === 'Key stats') factors = keyStats.map((k) => factors.find((f) => f.variable === k));
-  else if (filter !== 'All 28') factors = factors.filter((f) => category(f.variable) === filter);
+  else if (filter !== 'All stats') factors = factors.filter((f) => category(f.variable) === filter);
   for (const f of factors) {
     const row = add(rows, 'div', null, 'row'),
       k = f.variable;
@@ -182,6 +185,7 @@ function renderRows() {
   }
 }
 function render(data) {
+  $('scaleName').textContent = data.weights.length + ' factors · 100 points each';
   state.data = evaluate(data);
   const [a, b] = state.data.points;
   $('scoreA').textContent = display(a);
@@ -255,6 +259,7 @@ async function compare() {
     a: state.pair[0].id,
     b: state.pair[1].id,
     limit: $('period').value,
+    model: $('version').value,
   };
   history.replaceState(null, '', '/predictor?' + new URLSearchParams(args));
   try {
@@ -341,6 +346,8 @@ async function init() {
     state.pair.reverse();
     compare();
   };
+  $('version').value = args.get('model') === 'couture' ? 'couture' : 'gracie';
+  $('version').onchange = compare;
   $('period').onchange = compare;
   $('random').onclick = () => {
     const all = state.pool.fighters,

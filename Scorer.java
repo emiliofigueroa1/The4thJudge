@@ -17,6 +17,19 @@ public final class Scorer {
         "priorDecisionWinStreak", "priorDecisionWins", "heightCm", "reachCm",
         "priorDecisionLosses", "ageAtFightYears");
 
+    public static final List<String> EXPANDED = java.util.stream.Stream.concat(
+        FIELDS.stream(), java.util.stream.Stream.of("knockdowns", "takedownsLanded",
+        "submissionAttempts", "reversals", "takedownAccuracy", "opponentAttackFailureRate")).toList();
+    public static final List<String> ROUNDS = EXPANDED.stream().filter(k -> !k.startsWith("prior")
+        && !Set.of("ageAtFightYears","heightCm","reachCm").contains(k)).toList();
+
+    private static List<String> fields(int n) {
+        if (n == FIELDS.size()) return FIELDS;
+        if (n == EXPANDED.size()) return EXPANDED;
+        if (n == ROUNDS.size()) return ROUNDS;
+        throw new IllegalArgumentException("Unknown scoring model size: " + n);
+    }
+
     public record Score(double first, double second, double[] firstPoints, double[] secondPoints) {}
     public record Factor(double points, double low, double high, boolean lowerPreferred) {
         public Factor {
@@ -33,21 +46,24 @@ public final class Scorer {
     }
 
     private final Factor[] factors;
+    private final List<String> names;
 
     public Scorer(Factor[] factors) {
         this.factors = factors.clone();
+        names = fields(factors.length);
         double sum = Arrays.stream(factors).mapToDouble(Factor::points).sum();
-        if (factors.length!=FIELDS.size() || Math.abs(sum-100)>1e-8)
-            throw new IllegalArgumentException("Expected 28 factors worth 100 points");
+        if (Math.abs(sum-100)>1e-8)
+            throw new IllegalArgumentException("Expected factors worth 100 points");
     }
 
     public static Scorer load(Path file) throws IOException {
         List<String> lines=Files.readAllLines(file);
         List<String> header=Arrays.asList(lines.get(0).split(","));
-        Factor[] scale=new Factor[FIELDS.size()];
+        List<String> keys = fields(lines.size()-1);
+        Factor[] scale=new Factor[keys.size()];
         for (String line:lines.subList(1,lines.size())) {
             String[] row=line.split(",");
-            int i=FIELDS.indexOf(row[0]);
+            int i=keys.indexOf(row[0]);
             if (i<0 || scale[i]!=null) throw new IOException("Invalid factor "+row[0]);
             scale[i]=new Factor(Double.parseDouble(row[header.indexOf("Points")]),
                 Double.parseDouble(row[header.indexOf("Low")]),Double.parseDouble(row[header.indexOf("High")]),
@@ -57,10 +73,10 @@ public final class Scorer {
         return new Scorer(scale);
     }
 
-    private static double[] values(Fighter f) {
-        double[] out=new double[FIELDS.size()];
+    private double[] values(Fighter f) {
+        double[] out=new double[names.size()];
         for(int i=0;i<out.length;i++) {
-            String key=FIELDS.get(i);
+            String key=names.get(i);
             try {
                 Number n=key.equals("priorDecisionWinRate()") ? Double.valueOf(f.priorDecisionWinRate())
                         : (Number)Fighter.class.getField(key).get(f);
@@ -75,8 +91,8 @@ public final class Scorer {
         if (!(seconds>0) || !Double.isFinite(seconds)) throw new IllegalArgumentException("Invalid time");
         double[] row=values(fighter);
         for (int i=0;i<row.length;i++) {
-            String k=FIELDS.get(i);
-            if (k.contains("Landed") || k.contains("Attempted") || k.equals("controlTimeSeconds"))
+            String k=names.get(i);
+            if (k.contains("Landed") || k.contains("Attempted") || Set.of("controlTimeSeconds","knockdowns","submissionAttempts","reversals").contains(k))
                 row[i]*=900.0/seconds;
         }
         return breakdown(row);
@@ -106,13 +122,19 @@ public final class Scorer {
         if (args.length==1 && args[0].equals("--fields")) {
             System.out.println(String.join("\t",FIELDS)); return;
         }
+        if (args.length==1 && args[0].equals("--expanded")) {
+            System.out.println(String.join("\t",EXPANDED));
+            System.out.println(String.join("\t",ROUNDS)); return;
+        }
         Map<String,Scorer> models=new HashMap<>();
         var reader=new BufferedReader(new InputStreamReader(System.in));
         var out=new PrintWriter(System.out);
-        int n=FIELDS.size();
+
         for (String line;(line=reader.readLine())!=null;) {
             String[] row=line.split("\t",-1);
             if (row[0].equals("model")) {
+                int n=fields((row.length-2)/4).size();
+                if (row.length!=2+4*n) throw new IOException("Invalid model");
                 Factor[] factors=new Factor[n];
                 for (int i=0;i<n;i++){
                     int k=2+4*i;
@@ -122,6 +144,7 @@ public final class Scorer {
                 models.put(row[1],new Scorer(factors));
                 continue;
             }
+            int n=models.get(row[1]).names.size();
             if (row.length!=n+2) throw new IOException("Invalid row");
             double[] values=new double[n];
             for(int i=0;i<n;i++) values[i]=row[2+i].isEmpty()?Double.NaN:Double.parseDouble(row[2+i]);

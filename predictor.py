@@ -1,6 +1,7 @@
 """Read-only matchup data for the predictor. All methods supply performance data. Only decisions supply outcomes."""
 import datetime as dt
 import re
+import modern
 import sqlite3
 import subprocess
 import unicodedata
@@ -50,7 +51,7 @@ def roster(db):
     return [dict(name=k,limit=DIVISIONS[k],fighters=list(v.values())) for k,v in groups.items() if len(v)>1]
 
 
-def summarize(rows,limit):
+def summarize(rows,limit,expanded=False):
     # Counts are converted to a common 15-minute duration. Accuracy uses pooled counts.
     all_results = [r['result'] for r in rows if r['method'] in DECISIONS]
     wins,losses = all_results.count('W'),all_results.count('L')
@@ -66,6 +67,16 @@ def summarize(rows,limit):
         duration = sum(t for _,t in valid)
         aggregate[field] = sum(r[field] for r,_ in valid)*900/duration if duration else None
     vals = features(aggregate, {aggregate['fighter_id']:(wins,losses,streak)})
+    if expanded:
+        # Sum the same attempts in both numerator and denominator for each rate.
+        pooled={}
+        for prefix,fields in [('',('takedowns_landed','takedowns_attempted')),('opp_',modern.ATTACK)]:
+            valid=[r for r,_ in timed if all(r[prefix+k] is not None for k in fields)]
+            for k in fields:
+                pooled[prefix+k]=sum(r[prefix+k] for r in valid) if valid else None
+        opponent={k:pooled['opp_'+k] for k in modern.ATTACK}
+        vals.update(modern.extra(aggregate,opponent))
+        vals['takedownAccuracy']=modern.extra({**aggregate,**pooled},opponent)['takedownAccuracy']
     if not all_results:
         # A fighter with only finishes has no evidence for decision-record comparisons.
         for key in ('priorDecisionWinRate()','priorDecisionWins','priorDecisionLosses','priorDecisionWinStreak'):
@@ -76,19 +87,22 @@ def summarize(rows,limit):
                 used=len(sample),measured=len(timed),seconds=sum(t for _,t in timed))
 
 
-def matchup(db,group,left,right,limit):
+def matchup(db,group,left,right,limit,version="gracie"):
+    if version not in ("gracie","couture"):raise ValueError("Invalid career model")
     if group not in DIVISIONS or left==right or limit not in (0,3,5):
         raise ValueError('Invalid matchup')
     history = {left:[],right:[]}
     attach_history(db)
     # Prefer editable decision rows over their source copies. Never count one fight twice.
     sums=','.join(f'CASE WHEN count(r.{m})=f.end_round THEN sum(r.{m}) END AS {m}' for m in METRICS)
+    sums+=','+','.join(f'CASE WHEN count(o.{m})=f.end_round THEN sum(o.{m}) END AS opp_{m}' for m in modern.ATTACK)
     def source(schema,condition):
         return f"""SELECT p.fighter_id,p.result,e.date,f.fight_id,f.division,f.end_time,f.time_format,
           f.end_round,pr.dob,pr.reach,pr.height,f.method,count(r.round_no) AS rounds_recorded,{sums}
           FROM {schema}.participants p JOIN {schema}.profiles pr USING(fighter_id)
           JOIN {schema}.fights f USING(fight_id) JOIN {schema}.events e USING(event_id)
           LEFT JOIN {schema}.rounds r USING(fight_id,side)
+          LEFT JOIN {schema}.rounds o ON o.fight_id=p.fight_id AND o.side=3-p.side AND o.round_no=r.round_no
           WHERE p.fighter_id IN (?,?) AND {condition} GROUP BY p.fight_id,p.side"""
     sql=source('main','f.method IN (?,?,?)')+' UNION ALL '+source(
         'performance','NOT EXISTS (SELECT 1 FROM main.fights d WHERE d.fight_id=f.fight_id)')
@@ -107,7 +121,10 @@ def matchup(db,group,left,right,limit):
         weights=[dict(r) for r in model.execute('SELECT * FROM current_weights ORDER BY position')]
         ratings={r['fighter_id']:dict(r) for r in model.execute('SELECT * FROM leaderboard WHERE fighter_id IN (?,?)',(left,right))}
     if len(weights)!=28: raise ValueError('Waiting for scoring weights')
-    fighters=[summarize(history[k],limit) for k in (left,right)]
+    if version=='couture':
+        with closing(modern.ro(modern.STORE)) as db:
+            weights=modern.get_model(db,'couture')['weights']
+    fighters=[summarize(history[k],limit,version=='couture') for k in (left,right)]
     score_matchup(weights,fighters)
     for key,fighter in zip((left,right),fighters):
         fighter['elo']=ratings.get(key)

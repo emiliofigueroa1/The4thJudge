@@ -1,8 +1,10 @@
 # The4thJudge
 
-A local Java scorer and Python dashboard for comparing UFC fights that went to a decision. Each fighter independently earns up to 100 points across 28 statistics. Career Elo spans every fight method. Each fight has a breakdown showing which statistics contributed to each score.
+A local Java scorer and Python dashboard for comparing UFC fights that went to a decision. Each fighter independently earns up to 100 points. Choose Royce Gracie (28 factors), Randy Couture (34 factors) or Matt Hughes (27 factors per round). Career Elo spans every fight method. Each fight has a breakdown showing which statistics contributed to each score.
 
 [Explore the 28 scoring scales and Elo formulas](SCORING.md)
+
+[Modern scoring, judge panels and evaluation](MODERN.md)
 
 ## Quick start
 

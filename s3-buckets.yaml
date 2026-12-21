@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Two private, versioned buckets for The4thJudge fight data
+Description: Three private, versioned buckets for The4thJudge fight data
 Resources:
   AllFights:
     Type: AWS::S3::Bucket
@@ -39,6 +39,25 @@ Resources:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault:
               SSEAlgorithm: AES256
+  RoundEvidence:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      VersioningConfiguration:
+        Status: Enabled
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
   PublisherPolicy:
     Type: AWS::IAM::ManagedPolicy
     Properties:
@@ -48,16 +67,23 @@ Resources:
         Statement:
           - Effect: Allow
             Action: s3:ListBucket
-            Resource: !GetAtt AllFights.Arn
+            Resource:
+              - !GetAtt AllFights.Arn
+              - !GetAtt RoundEvidence.Arn
           - Effect: Allow
             Action: s3:GetObject
-            Resource: !Sub '${AllFights.Arn}/v1/latest.json'
+            Resource:
+              - !Sub '${AllFights.Arn}/v1/latest.json'
+              - !Sub '${RoundEvidence.Arn}/v1/latest.json'
           - Effect: Allow
             Action: s3:PutObject
             Resource:
               - !Sub '${AllFights.Arn}/v1/*'
               - !Sub '${Decisions.Arn}/v1/*'
+              - !Sub '${RoundEvidence.Arn}/v1/*'
 Outputs:
+  RoundBucket:
+    Value: !Ref RoundEvidence
   AllBucket:
     Value: !Ref AllFights
   DecisionBucket:

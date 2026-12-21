@@ -12,6 +12,7 @@ from tempfile import NamedTemporaryFile
 from collector import ALL_DB, DB, DECISIONS, ROOT
 
 OUT = ROOT / 'ingestion-data'
+ROUND = 'round-evidence'
 FULL = 'all-fights'
 DEC = 'decisions'
 LATEST = 'v1/latest.json'
@@ -67,11 +68,12 @@ def snapshot(history, decisions):
 
 
 class Local:
-    def __init__(self, root):
+    def __init__(self, root, primary=FULL):
+        self.primary = primary
         self.root = root
 
     def latest(self):
-        path = self.root / FULL / LATEST
+        path = self.root / self.primary / LATEST
         return path.read_bytes() if path.exists() else None
 
     def put(self, dataset, key, data, pointer=False):
@@ -86,16 +88,22 @@ class Local:
 
 
 class S3:
-    def __init__(self, client, full, decisions):
+    def __init__(self, client, full, decisions, *, evidence=None):
         if not full or not decisions or full == decisions:
             raise ValueError('Configure two distinct S3 bucket names')
         self.client = client
         self.names = {FULL:full, DEC:decisions}
+        self.primary = FULL
+        if evidence is not None:
+            if not evidence or evidence in (full,decisions):
+                raise ValueError("Round evidence needs a separate bucket")
+            self.names = {ROUND:evidence}
+            self.primary = ROUND
         self.etag = None
 
     def latest(self):
         try:
-            obj = self.client.get_object(Bucket=self.names[FULL], Key=LATEST)
+            obj = self.client.get_object(Bucket=self.names[self.primary], Key=LATEST)
         except self.client.exceptions.NoSuchKey:
             self.etag = None
             return None
@@ -126,9 +134,9 @@ def publish(store, files, manifest):
     writes = sum(store.put(dataset, key, data) for (dataset,key),data in files.items()
                  if (dataset,key) not in known)
     # One pointer commits both datasets. Consumers never need to scan old versions.
-    writes += store.put(FULL, f'v1/releases/{digest(manifest)}.json', manifest)
+    writes += store.put(store.primary, f'v1/releases/{digest(manifest)}.json', manifest)
     if previous != manifest:
-        writes += store.put(FULL, LATEST, manifest, pointer=True)
+        writes += store.put(store.primary, LATEST, manifest, pointer=True)
     return writes
 
 

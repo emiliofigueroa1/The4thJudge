@@ -284,7 +284,8 @@ def watch(once=False):
         with closing(sqlite3.connect(DB.as_uri()+'?mode=ro',uri=True,timeout=15)) as db:
             db.row_factory=sqlite3.Row
             db.execute('ATTACH DATABASE ? AS fullset',(ALL_DB.as_uri()+'?mode=ro',))
-            previous=fields=None
+            import modern
+            previous=fields=modern_version=None
             while True:
                 try:
                     version=tuple(db.execute('PRAGMA '+base+'.data_version').fetchone()[0] for base in ('main','fullset'))
@@ -293,6 +294,16 @@ def watch(once=False):
                         status=publish(db,fields)
                         previous=version
                         print('Scale B.1 / Elo',status,flush=True)
+                    stamp=(version,*(p.stat().st_mtime_ns if p.exists() else 0 for p in (modern.CARDS,modern.AUDIT)))
+                    if stamp!=modern_version:
+                        try:
+                            status['modern']=modern.rebuild()
+                            modern_version=stamp
+                            status.pop('modern_error',None)
+                        except Exception as exc:
+                            status['modern_error']=str(exc)[:250]
+                            if once:raise
+                            print('Modern scoring failed',exc,flush=True)
                     atomic(STATUS,json.dumps(dict(status,heartbeat=time.time())))
                     if once:return
                 except Exception as exc:

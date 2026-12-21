@@ -4,7 +4,7 @@ from urllib.parse import urlsplit, parse_qs
 from contextlib import closing
 import ranking_monitor as rankings
 import sys
-import predictor
+import predictor, modern
 from collector import connect, ROOT, METRICS, PAIRS, sync
 
 def query(db,path):
@@ -14,7 +14,7 @@ def query(db,path):
     if url.path=='/api/divisions':
         return predictor.roster(db)
     if url.path=='/api/matchup':
-        return predictor.matchup(db,args['division'][0],args['a'][0],args['b'][0],int(args['limit'][0]))
+        return predictor.matchup(db,args['division'][0],args['a'][0],args['b'][0],int(args['limit'][0]),args.get('model',['gracie'])[0])
     if url.path=='/api/portrait':
         predictor.attach_history(db)
         row=db.execute('SELECT name FROM performance.profiles WHERE fighter_id=?',(args['id'][0],)).fetchone()
@@ -26,9 +26,15 @@ def query(db,path):
             if 'id' in args:
                 return [dict(r) for r in model.execute('SELECT day,before,day_end FROM elo_history WHERE fighter_id=? ORDER BY day',(args['id'][0],))]
             return [dict(r) for r in model.execute('SELECT * FROM leaderboard ORDER BY rating DESC,name,fighter_id')]
+    if url.path=='/api/models':
+        return [dict(name=name,key=key) for name,key in zip(modern.NAMES,['gracie','couture','hughes']+[None]*7)]
     if url.path=='/scale':
+        key=args.get('model',['gracie'])[0]
+        if key not in ('gracie','couture','hughes'):raise ValueError('Unknown model')
         if not db.execute('SELECT 1 FROM main.fights WHERE fight_id=?',(args['id'][0],)).fetchone():
             raise ValueError('Decision not found')
+        if key!='gracie':
+            return modern.compare(args['id'][0],key)
         if not rankings.STATUS.exists(): return dict(message='Calculating scores…')
         status=json.loads(rankings.STATUS.read_text())
         if status.get('error'):return dict(message='Scorer error: '+status['error'])
@@ -91,7 +97,7 @@ class Handler(BaseHTTPRequestHandler):
         if route in ('/predictor.css','/predictor.js'):
             return self.send((ROOT/route[1:]).read_bytes(),mime='text/css' if route.endswith('.css') else 'text/javascript')
         if self.path=='/rankings': return self.send((ROOT/'linear-weights.html').read_bytes())
-        if self.path=='/': return self.send((ROOT/'index.html').read_bytes())
+        if route=='/': return self.send((ROOT/'index.html').read_bytes())
         try:
             with closing(connect()) as db: self.send(query(db,self.path))
         except Exception: self.send({},404)
@@ -107,7 +113,10 @@ class Handler(BaseHTTPRequestHandler):
 
 def monitor():
     while True:
-        try: sync()
+        try:
+            sync()
+            import evidence
+            evidence.refresh()
         except Exception as e: print(e)
         time.sleep(21600)
 

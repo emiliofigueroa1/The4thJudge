@@ -24,9 +24,13 @@ A release ID is the SHA-256 of the manifest bytes. The manifest is saved under `
 
 The decision archive must contain exactly the decision fight IDs in the full history. Both sources must have intact foreign keys and two participants per fight. The checks allow missing stats from the original source. A release records input data only. Reproducing a model result also requires its code version, parameters, scoring weights, date cutoff and any Elo state or replay rules.
 
+## Round evidence
+
+The third logical bucket, `round-evidence`, has an independent `v1/latest.json` pointer. Verified fighter rounds include the mirror revision in their source URL. Individual judge scores include the upstream build, fighter IDs, date, score and source. Join on fight ID and round number, preserving side and judge. The collector retains records since 2010. The third bucket exports 2011 onward. See [Modern scoring](MODERN.md).
+
 ## Optional deployment
 
-The default local mode uses the standard library. Install the optional SDK in a supported Python virtual environment and run the tests before deployment. The S3 tests use stubbed SDK responses.
+The base export uses the standard library. The scorecard collector requires DuckDB from requirements.txt. Install the optional SDK in a supported Python virtual environment and run the tests before deployment. The S3 tests use stubbed SDK responses.
 
 ```sh
 python3 -m pip install -r requirements-aws.txt
@@ -43,15 +47,17 @@ aws cloudformation describe-stacks --stack-name fourthjudge-ingestion \
   --query 'Stacks[0].Outputs' --output table
 ```
 
-The stack creates two private, encrypted, versioned buckets with generated names. It also creates a managed policy for the publisher and leaves it unattached. Attach the output PublisherPolicyArn to the designated publisher role, then use that role's profile for uploads. The policy allows listing the full bucket for missing-key handling, reading the current pointer and writing under v1 in both buckets. Readers require separate access. The buckets are retained when the stack is deleted. Retained files and versions can incur charges.
+The stack creates three private, encrypted, versioned buckets with generated names. It also creates a managed policy for the publisher and leaves it unattached. Attach the output PublisherPolicyArn to the designated publisher role, then use that role's profile for uploads. The policy allows listing the full and round evidence buckets, reading their current pointers and writing under v1 in all three buckets. Readers require separate access. The buckets are retained when the stack is deleted. Retained files and versions can incur charges.
 
 After bucket versioning has propagated, use the output values in the same shell as the collector.
 
 ```sh
 export JUDGE_ALL_BUCKET='replace-with-AllBucket'
 export JUDGE_DECISION_BUCKET='replace-with-DecisionBucket'
+export JUDGE_ROUND_BUCKET='replace-with-RoundBucket'
 export JUDGE_S3_ENABLED=1
 python3 ingestion.py
+python3 evidence.py
 ```
 
 The first upload publishes the current data. Earlier local releases remain local. Use one publisher machine per bucket pair. Later uploads skip unchanged keys, assuming immutable objects are retained. Keep lifecycle deletion disabled for referenced data. A concurrent pointer change causes the upload to fail rather than overwrite it. Investigate a conflicting publisher before retrying. Set `unset JUDGE_S3_ENABLED` and restart the collector to return to local-only mode. The Finder launcher does not inherit settings from an interactive terminal.

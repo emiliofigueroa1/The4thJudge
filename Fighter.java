@@ -36,6 +36,8 @@ public final class Fighter {
     public final Integer significantStrikesAttemptedInClinch;
     public final Integer takedownsAttempted;
     public final Integer controlTimeSeconds;
+    public final Integer knockdowns, takedownsLanded, submissionAttempts, reversals;
+    public final Double takedownAccuracy, opponentAttackFailureRate;
 
     // Fractions from 0 to 1. No attempts means accuracy is undefined.
     public final Double significantStrikeAccuracy;
@@ -104,6 +106,21 @@ public final class Fighter {
         validatePair("ground", significantStrikesLandedOnGround, significantStrikesAttemptedOnGround);
         significantStrikesAttemptedInClinch = count(stats, "clinch_attempted");
         takedownsAttempted = count(stats, "takedowns_attempted");
+        knockdowns = count(stats, "knockdowns");
+        takedownsLanded = count(stats, "takedowns_landed");
+        validatePair("takedowns", takedownsLanded, takedownsAttempted);
+        submissionAttempts = count(stats, "submission_attempts");
+        reversals = count(stats, "reversals");
+        takedownAccuracy = accuracy(takedownsLanded, takedownsAttempted);
+        // The defense proxy pools opponent significant strikes and takedowns.
+        Integer sl = count(stats, "opponent_significant_landed");
+        Integer sa = count(stats, "opponent_significant_attempted");
+        Integer tl = count(stats, "opponent_takedowns_landed");
+        Integer ta = count(stats, "opponent_takedowns_attempted");
+        validatePair("opponent significant", sl, sa);
+        validatePair("opponent takedowns", tl, ta);
+        opponentAttackFailureRate = sl == null || sa == null || tl == null || ta == null || sa+ta == 0
+                ? null : (double)(sa+ta-sl-tl)/(sa+ta);
         controlTimeSeconds = count(stats, "control_seconds");
 
         significantStrikeAccuracy = accuracy(significantStrikesLanded, significantStrikesAttempted);
