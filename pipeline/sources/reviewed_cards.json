@@ -1,0 +1,1722 @@
+{
+  "0ccd2593c88209e4": {
+    "date": "2023-03-11",
+    "event_id": "35080a7f406f9ab3",
+    "fighters": [
+      "Petr Yan",
+      "Merab Dvalishvili"
+    ],
+    "ids": [
+      "d661ce4da776fc20",
+      "c03520b5c88ed6b4"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2023-03/03112023-03-11-2023_Scorecards-Yan-vs-Dvalishvili.jpeg?itok=Hb23ExFW",
+    "sha256": "88ffa1e7f04747a0c45e0f41355f15705896e592f5159077cdf9d67b406d0c65",
+    "judges": {
+      "Mike Bell": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Sal D'Amato": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Junichiro Kamijo": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "4a0db214d9721d6e": {
+    "date": "2025-12-06",
+    "event_id": "bd92cf5da5413d2a",
+    "fighters": [
+      "Merab Dvalishvili",
+      "Petr Yan"
+    ],
+    "ids": [
+      "c03520b5c88ed6b4",
+      "d661ce4da776fc20"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-12/1UFC%20323%20Dvalishvili%20vs.%20Yan%202%20-%20Scorecards%20-%20Dvalishvili%20vs.%20Yan.jpg?itok=J2JokQv9",
+    "sha256": "0461f546e717cc0f93e57fd05d99b25dcfe0714034591d14fc438fd000b9da62",
+    "judges": {
+      "Mike Bell": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Derek Cleary": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Eric Colon": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "e262f5e588b149a6": {
+    "date": "2026-10-24",
+    "event_id": "cc18abc046b382c9",
+    "fighters": [
+      "Petr Yan",
+      "Merab Dvalishvili"
+    ],
+    "ids": [
+      "d661ce4da776fc20",
+      "c03520b5c88ed6b4"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2026-10/102426-ufc-333-scorecard_petr-yan-def-merab-dvalishvili.png?itok=q9hH_sMQ",
+    "sha256": "9ccded7775a197980050f9f7cb838b911a5c3067b271eac272ac72f66f29cd0d",
+    "judges": {
+      "David Lethaby": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Darryl Ransom": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Vito Paolillo": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "351ea63e6b4b119a": {
+    "date": "2026-11-21",
+    "event_id": "cbf69fa846c7e3ee",
+    "fighters": [
+      "Shamil Gaziev",
+      "Tallison Teixeira"
+    ],
+    "ids": [
+      "6747ccd6d1acd266",
+      "17923f676f100e16"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2026-11/112126-ufc-qatar-tallison-teixeira-def-shamil-gaziev.jpg?itok=flVixb_n",
+    "sha256": "71d1b2abf3375e3bb63b5954399037bc9bcc885a439331b41014bcabad8f9d10",
+    "judges": {
+      "Ben Cartlidge": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Sal D'Amato": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Clemens Werner": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "2845a7f09fd15062": {
+    "date": "2026-12-05",
+    "event_id": "a1bf037613180253",
+    "fighters": [
+      "Anvarbek Daniyalbekov",
+      "Robert Bryczek"
+    ],
+    "ids": [
+      "859e0dafd04fe1ca",
+      "f96856f9d69fd7e4"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2026-12/120526-ufc-saudi-arabia-scorecard-daniyalbekov-def-bryczek.jpg?itok=8Z8xnDaV",
+    "sha256": "1863c1743c4c16eaf083e91955b0cb7fb124a187cbe0a179de10e8d551dc3d0a",
+    "judges": {
+      "Sal D'Amato": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Anders Ohlsson": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Cezary Wojciechowski": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "6c2c6a6e3f4d04db": {
+    "date": "2025-11-15",
+    "event_id": "8db1b36dde268ef6",
+    "fighters": [
+      "Angela Hill",
+      "Fatima Kline"
+    ],
+    "ids": [
+      "f0feeb2192937424",
+      "745fa7b605f8e2da"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-11/Screenshot%202025-11-15%20at%207.19.16%E2%80%AFPM.png?itok=hYJIT97S",
+    "sha256": "8c072c4031222e6058e6a4dc4b6b2f848f04e7c45c1eb7c1f3bbc2f8cf38eab4",
+    "judges": {
+      "Chris Bolinski": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Eric Colon": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Marcel Varela": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          8,
+          10
+        ]
+      ]
+    }
+  },
+  "90187edeeda7e6d6": {
+    "date": "2026-03-21",
+    "event_id": "69108cb8b32efe04",
+    "fighters": [
+      "Mario Pinto",
+      "Felipe Franco"
+    ],
+    "ids": [
+      "39d309957c5c210d",
+      "e564146b9cf6dbef"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2026-03/032126-ufc-london-official-scorecard-pinto-vs-franco.jpg?itok=ZNLGWqYd",
+    "sha256": "b363904fc6ed79218ed73e65abeb89a6b065fe5178f49a54449efa3ffc575c40",
+    "judges": {
+      "David Lethaby": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Anders Ohlsson": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Darryl Ransom": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "f964d2dda87f25f0": {
+    "date": "2026-02-07",
+    "event_id": "c337c3c85b1871e0",
+    "fighters": [
+      "Alex Morono",
+      "Daniil Donchenko"
+    ],
+    "ids": [
+      "cdb96af67d096b1e",
+      "70dd69b6a703257e"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2026-02/Screenshot%202026-02-07%20at%205.00.08%E2%80%AFPM.png?itok=0ZubsfHH",
+    "sha256": "972425eb266dba67b2f2471d7e04252f3c82eca94954bfa31be3a952d64cfabc",
+    "judges": {
+      "Mike Bell": [
+        [
+          8,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Adalaide Byrd": [
+        [
+          8,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Sal D'Amato": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "b0f68344e01884ff": {
+    "date": "2025-11-01",
+    "event_id": "0e2c2daf11b5d8f2",
+    "fighters": [
+      "Jeremiah Wells",
+      "Themba Gorimbo"
+    ],
+    "ids": [
+      "d66a46de8d705353",
+      "40f3cb27fc7305a1"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-11/110125-official-scorcard-wells-vs-gorimbo.jpg?itok=PWKrzSx9",
+    "sha256": "c6f319f6320ce74ce40cba6d2248ff9ce99dbcdec51efaf783f6db58522950c3",
+    "judges": {
+      "Eric Colon": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Junichiro Kamijo": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Ron McCarthy": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "98883348ddb3be33": {
+    "date": "2025-10-04",
+    "event_id": "8944a0f9b2f0ce6d",
+    "fighters": [
+      "Veronica Hardy",
+      "Brogan Walker"
+    ],
+    "ids": [
+      "4798e823ada58fe9",
+      "4333a8e70a672eb7"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-10/100425-ufc-320-official-scorecard-hardy-vs-walker.png?itok=YwMs_seM",
+    "sha256": "8a16233b843a090fb7c44e2c81ccdff9435a663c507acda6524f84cf8617ae5e",
+    "judges": {
+      "Mike Bell": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Derek Cleary": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Clemens Werner": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "c62ed8a6002b5360": {
+    "date": "2025-08-02",
+    "event_id": "f2c934689243fe4e",
+    "fighters": [
+      "Karol Rosa",
+      "Nora Cornolle"
+    ],
+    "ids": [
+      "351c4ec637380ad5",
+      "f2b3f4ef3f780168"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-08/080225-rosa-cornolle-ufc-vegas-108-scorecard.jpg?itok=EnPuRolo",
+    "sha256": "11d0d8a747a2f2800d4995041649c97d1f9032eb300f9ec1df37e3b8e32732af",
+    "judges": {
+      "Mike Bell": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Chris Lee": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          8
+        ]
+      ],
+      "Ron McCarthy": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "95ba27bea09cd84e": {
+    "date": "2025-01-18",
+    "event_id": "39f68882def7a507",
+    "fighters": [
+      "Ricky Turcios",
+      "Benardo Sopaj"
+    ],
+    "ids": [
+      "cd3d7e37ff2d679c",
+      "b6c37948cb226e8c"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-01/Screenshot%202025-01-18%20at%204.07.55%E2%80%AFPM.png?itok=9a9cOpUM",
+    "sha256": "0be6a261ef58bd54f87e42a748a99a26dab197d0ac7b6a015901fe23f0f18418",
+    "judges": {
+      "Brian Tyler": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Felicia Oh": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Ron McCarthy": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "8d5b88e0ff253617": {
+    "date": "2023-03-11",
+    "event_id": "35080a7f406f9ab3",
+    "fighters": [
+      "Vitor Petrino",
+      "Anton Turkalj"
+    ],
+    "ids": [
+      "71171fc96445bf65",
+      "82529ce93cd9a2cf"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2023-03/03112023-Scorecards-Petrino-vs-Turkalj.jpeg?itok=6lmwZKL9",
+    "sha256": "a5da5f52b1095df45655a1ac1a851bd5711a65a85771522f404ab85092713026",
+    "judges": {
+      "Eric Colon": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Jacob Montalvo": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Bryan Miner": [
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "6d6ab10cbaa45e8c": {
+    "date": "2025-12-06",
+    "event_id": "bd92cf5da5413d2a",
+    "fighters": [
+      "Jan Blachowicz",
+      "Bogdan Guskov"
+    ],
+    "ids": [
+      "99df7d0a2a08a8a8",
+      "ef5dcb10d2bd4b0f"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-12/Screenshot%202025-12-06%20at%207.47.35%E2%80%AFPM.png?itok=mXJqT4te",
+    "sha256": "d21ad6817989e966c27adfddf5d62666997a47d3d0a34acac814ab492046e9f9",
+    "judges": {
+      "Junichiro Kamijo": [
+        [
+          10,
+          9
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Chris Lee": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Ron McCarthy": [
+        [
+          10,
+          9
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "5fcf18bcd2a020f1": {
+    "date": "2025-06-21",
+    "event_id": "400c7b43c86d27d3",
+    "fighters": [
+      "Ismail Naurdiev",
+      "JunYong Park"
+    ],
+    "ids": [
+      "6a96ad1bc34fb113",
+      "285ae0b4a68221f4"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2025-06/Screenshot%202025-06-21%20at%2011.48.46%E2%80%AFAM.png?itok=lNUxHE-6",
+    "sha256": "87e9944d92b0325ca04f8df3957817744306e37d131f5ae179800d3e9856de52",
+    "judges": {
+      "Ben Cartlidge": [
+        [
+          9,
+          10
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "Vito Paolillo": [
+        [
+          9,
+          10
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Clemens Werner": [
+        [
+          9,
+          10
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "7b4284bd3033a319": {
+    "date": "2024-08-10",
+    "event_id": "2c733e059462c1dc",
+    "fighters": [
+      "Danny Barlow",
+      "Nikolay Veretennikov"
+    ],
+    "ids": [
+      "b7c5eb7cdbac6a63",
+      "0f1efce7d2571d10"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2024-08/081024-Barlow-vs-Veretennikov-Official-Scorecard.png?itok=aw_VjQi2",
+    "sha256": "5bec1ed1cf99ba8622c55ff35926dbcf4b91aefc912903c65d1d1ca1814bfdd2",
+    "judges": {
+      "Ron McCarthy": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Jerin Valel": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Bryan Miner": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "4b45f190122a1ce1": {
+    "date": "2024-05-11",
+    "event_id": "5dfe71ade71f3a4b",
+    "fighters": [
+      "Charles Johnson",
+      "Jake Hadley"
+    ],
+    "ids": [
+      "814e5233e2acf2ee",
+      "60a42bf82447c919"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2024-05/05112024-Scorecards-Johnson-vs-Hadley.jpeg?itok=HghZlCmT",
+    "sha256": "896742b9cb367a1ac3654ee02386a2e4bbfa11f6941914017348c6c971b58377",
+    "judges": {
+      "Brian Puccillo": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Sal D'Amato": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Henry Gueary": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "17e8ab0065e9085f": {
+    "date": "2024-03-30",
+    "event_id": "dba230fe33011201",
+    "fighters": [
+      "Angel Pacheco",
+      "Caolan Loughran"
+    ],
+    "ids": [
+      "07797f10b9569cfc",
+      "42ac4020cba261ad"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2024-03/Screen%20Shot%202024-03-30%20at%204.24.06%20PM.png?itok=oS07l1uJ",
+    "sha256": "197c3580d90fb071c09e9adb32eb4c68ac7d745d219e1be98a2dfba369b43feb",
+    "judges": {
+      "Adrian Castro": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Eric Colon": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "David Tirelli": [
+        [
+          9,
+          10
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "ecbece0cbd60029e": {
+    "date": "2024-02-24",
+    "event_id": "902ab9197b83d0db",
+    "fighters": [
+      "Daniel Zellhuber",
+      "Francisco Prado"
+    ],
+    "ids": [
+      "4148802ae4a50768",
+      "3920d0cc288f9b0d"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2024-02/022424-ufc-mexico-city_zellhuber-def-prado_scorecard.jpg?itok=8t6yFhVd",
+    "sha256": "b2ad6dd4bcf9ed4e751ac3e66007aac38724091bccf1569786149c433b50766e",
+    "judges": {
+      "Miguel Jimenez": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Junichiro Kamijo": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Rick Winter": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "fd4d30036a3f3efb": {
+    "date": "2023-08-19",
+    "event_id": "2719f300b0439039",
+    "fighters": [
+      "Da'Mon Blackshear",
+      "Mario Bautista"
+    ],
+    "ids": [
+      "da22387a0407a2dc",
+      "bc711b6dd95c1af6"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2023-08/08192023-Scorecards-Blackshear-vs-Bautista.jpeg?itok=RnL8ApUZ",
+    "sha256": "cb7a9e1d516a7f3471b34096f2d0760dc9b999abb2fc84a5305c161f6e275cc3",
+    "judges": {
+      "Sal D'Amato": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Chris Lee": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Steve Rita": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "0f24f3bc1b39ea45": {
+    "date": "2023-07-08",
+    "event_id": "6085ceb59087514b",
+    "fighters": [
+      "Brandon Moreno",
+      "Alexandre Pantoja"
+    ],
+    "ids": [
+      "792be9a24df82ed6",
+      "a0f0004aadf10b71"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2023-07/Screen%20Shot%202023-07-08%20at%209.32.33%20PM.png?itok=OBZVSMhf",
+    "sha256": "964eac6b7179105eb50ac11b58b7d4e2254c09b8f822834129535aa689a7fedc",
+    "judges": {
+      "Ben Cartlidge": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Derek Cleary": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Junichiro Kamijo": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "ced01368259428f5": {
+    "date": "2023-06-24",
+    "event_id": "a780d16cf7eed44d",
+    "fighters": [
+      "Neil Magny",
+      "Phil Rowe"
+    ],
+    "ids": [
+      "84b3e7d38f2d2ec5",
+      "8e382b585a92affe"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2023-06/UFC_Fight_Night_Emmett_vs__Topuria_-_Scorecards_-_Magny_vs__Rowe_pdf.jpg?itok=Q73W_tdv",
+    "sha256": "28e7a6648428d374c69c1aec83e928d08abca39f2d09eae658dd2b8a3c1cf8aa",
+    "judges": {
+      "Christopher Lee": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Barry Luxenberg": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Sal D'Amato": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "8794031c523bf534": {
+    "date": "2023-06-17",
+    "event_id": "b9415726dc3ec526",
+    "fighters": [
+      "Zac Pauga",
+      "Modestas Bukauskas"
+    ],
+    "ids": [
+      "56f7d7ee06be4aab",
+      "476fe566d2df676e"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2023-06/UFC_Fight_Night_Vettori_vs__Cannonier_-_Scorecards_-_Pauga_vs__Bukauskas_pdf.jpg?itok=9D5D-0Ia",
+    "sha256": "ee40fedd4604e2c6484f78f526513446af9319ead082d3daa739b5c052eb019a",
+    "judges": {
+      "Derek Cleary": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Sal D'Amato": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Anthony Maness": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "2cb34fc074f7a9ae": {
+    "date": "2023-04-08",
+    "event_id": "3dc3022232b79c7a",
+    "fighters": [
+      "Raul Rosas Jr.",
+      "Christian Rodriguez"
+    ],
+    "ids": [
+      "fe2babf95de24fb1",
+      "5ec591b78349ba7e"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2023-04/040823-rosas-jr-rodriguez-scorecard%20.jpg?itok=urn-txWt",
+    "sha256": "1e0e3d641915e4d4d019d32929e3e501e7a2fe3be4df48d89c92087c739a14ca",
+    "judges": {
+      "Christopher Lee": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Sal D'Amato": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "David Tirelli": [
+        [
+          10,
+          9
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "0cf7a4593fd44e59": {
+    "date": "2022-08-20",
+    "event_id": "4f853e98886283cf",
+    "fighters": [
+      "Leonardo Santos",
+      "Jared Gordon"
+    ],
+    "ids": [
+      "9c65736747ca92ec",
+      "7026eca45f65377b"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2022-08/UFC278ScorecardsSantosGordon.jpg?itok=HoOF9pUa",
+    "sha256": "28467a85370e70fc9f035d97198831f139a3d08bccd95816b697d1e3f8e860da",
+    "judges": {
+      "Sal D'Amato": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Derek Cleary": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Mike Bell": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "2dbf9d8d6915711e": {
+    "date": "2022-07-23",
+    "event_id": "319c15b8aac5bfde",
+    "fighters": [
+      "Muhammad Mokaev",
+      "Charles Johnson"
+    ],
+    "ids": [
+      "75353550928a7921",
+      "814e5233e2acf2ee"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2022-07/UFC%20Fight%20Night%20Blaydes%20vs.%20Aspinall%20-%20Scorecards%20-%20Mokaev%20vs.%20Johnson%5B85%5D.jpg?itok=UQD6XrKp",
+    "sha256": "8b9722db262ced9fb9ec1ca65b78ceba5d3ab6a01aabde455a63574ccec70891",
+    "judges": {
+      "David Lethaby": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Daryl Ransom": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Clemens Werner": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  },
+  "99ac96bb67e5c5e4": {
+    "date": "2022-07-02",
+    "event_id": "4a9e305633f3ef47",
+    "fighters": [
+      "Uriah Hall",
+      "Andre Muniz"
+    ],
+    "ids": [
+      "65578a75fa7900e3",
+      "886264a0c9f4ea5e"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2022-07/UFC%20276%20Adesanya%20vs.%20Cannonier%20-%20Scorecards%20-%20Hall%20vs.%20Muniz%5B49%5D.jpg?itok=kjjupZwT",
+    "sha256": "76d64983ec75a3339c01d808f9e6d085c4d0e94533af0f4928874f74e4261564",
+    "judges": {
+      "Derek Cleary": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Anthony Maness": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "Junichiro Kamijo": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ]
+      ]
+    }
+  },
+  "2c73bf152247f25a": {
+    "date": "2022-06-25",
+    "event_id": "eb42d4febfafefd1",
+    "fighters": [
+      "Vanessa Demopoulos",
+      "Jinh Yu Frey"
+    ],
+    "ids": [
+      "2c483cf443f38ece",
+      "d05cb1e8d1b885d8"
+    ],
+    "url": "https://ufc.com/images/styles/inline/s3/2022-06/062522-ufc-fight-night-tsarukyan-gamrot-demopoulos-frey-scorecard.jpg?itok=FfdQaApK",
+    "sha256": "e07b50141cbebae02ff2343818a15b73f1656e1f6722722ae24d82eb329525dd",
+    "judges": {
+      "Sal D'Amato": [
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Ron McCarthy": [
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ],
+      "Jerin Valel": [
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          10,
+          9
+        ]
+      ]
+    }
+  }
+}

@@ -24,6 +24,7 @@
 const $=id=>document.getElementById(id),api=async url=>(await fetch(url)).json()
 function el(tag,text,parent,cls){let n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
 let info,data,id,round=0,seq=0
+const isRounds=()=>['hughes','gsp'].includes($('version').value)
 async function statusInfo(){
  info=await api('/info')
  $('counts').textContent=info.counts.map((n,i)=>n.toLocaleString()+' '+['events','decisions','fighter-rounds'][i]).join('   /   ')
@@ -41,7 +42,7 @@ async function search(){
 }
 async function select(key,n=0){
  id=key;let response=await api('/fight?id='+key);if(id!==key)return
- data=response;round=n||($('version').value==='hughes'?1:0); refreshScale()
+ data=response;round=n||(isRounds()?1:0); refreshScale()
  for(let btn of $('list').children)btn.classList.toggle('active',btn.dataset.key===key)
  let f=data.fight
  $('event').textContent=f.date+'  /  '+f.name+'  /  '+f.location
@@ -59,7 +60,12 @@ function renderCard(rounds){
  for(const r of rounds)if(r.first!==r.second)wins[r.first>r.second?0:1]++
  const complete=rounds.length===data.fight.end_round
  el('b',complete?'Rounds won  ·  '+wins.join(' – '):'Incomplete round coverage',root)
- el('small','Higher score wins each round. Ties stay even. No inferred 10–8s or deductions.',root)
+ el('small',$('version').value==='gsp'?'Couture weights and caps · 27 in-fight factors scaled to 100':'Weights learned from judge round majorities · 27 factors',root)
+ el('small','Each round counts once. Equal scores stay even. The average shows performance only.',root)
+ if(complete){
+  const mean=k=>(rounds.reduce((sum,r)=>sum+r[k],0)/rounds.length).toFixed(2)
+  el('small','Average / 100   ·   '+mean('first')+' vs '+mean('second'),root)
+ }
  const strip=el('div','',root,'flex')
  const selected=rounds.find(r=>r.round_no===round)||rounds[0]
  for(const r of rounds){
@@ -110,10 +116,10 @@ async function refreshScale(){
  $('scaleBar').querySelector('i').style.width=score.first+'%'
  $('scaleBar').querySelector('b').style.width=score.second+'%'
  for(let entry of result.elo)el('span','Pre-fight Elo '+entry.before.toFixed(1)+'  ('+(entry.change>=0?'+':'')+entry.change.toFixed(1)+')',$('eloInfo'))
- $('scaleInfo').textContent=(version==='hughes'?'Round '+score.round_no+' · ':'Whole fight · ')+weights.length+' factors · '+status.decisions.toLocaleString()+(version==='hughes'?' rounds with a judge majority':' decisions with winners')+(version==='gracie'?'':' · 2011+ calibration')+' · Counts at 15-minute pace'
+ $('scaleInfo').textContent=(isRounds()?'Round '+score.round_no+' · ':'Whole fight · ')+weights.length+' factors · '+status.decisions.toLocaleString()+(version==='hughes'?' rounds with a judge majority':' decisions with winners')+(version==='gracie'?'':' · 2011+ calibration')+' · Counts at 15-minute pace'
  if(version!=='gracie')el('small','Defense measures the share of opposing significant strikes and takedowns that failed.', $('breakdown'))
  let table=el('table','',$('breakdown')), header=table.insertRow()
- for(let h of ['Factor','Max pts','First','Second','Higher won','Wins / cases','Full credit'])el('th',h,header)
+ for(let h of ['Factor','Max pts','First','Second',version==='hughes'?'Higher won round':'Higher won fight','Wins / cases','Full credit'])el('th',h,header)
  let [a,b]=JSON.parse(score.breakdown)
  for(let w of weights.slice().sort((a,b)=>b.points-a.points)){
   let row=table.insertRow()
@@ -125,7 +131,7 @@ function draw(){
  let tabs=$('tabs'),rows=$('rows'),actions=$('actions')
  tabs.replaceChildren();rows.replaceChildren();actions.replaceChildren()
  for(let n of [0,...new Set(data.rounds.map(r=>r.round_no))]){
- if(!n&&$('version').value==='hughes')continue
+ if(!n&&isRounds())continue
  let btn=el('button',n?'Round '+n:'Fight totals',tabs,n===round?'active':'');btn.onclick=()=>chooseRound(n)}
  let pair=round?data.rounds.filter(r=>r.round_no===round):data.totals
  let head=el('div','',rows,'head')
@@ -155,7 +161,7 @@ function edit(r,i){
 async function init(){
  const models=await api('/api/models')
  for(const [i,m] of models.entries()){
-  const label=['28 · Fight','34 · Fight','27 · Rounds'][i]||'Planned'
+  const label=['28 · Fight','34 · Fight','27 · Round weights','27 · Fight weights per round'][i]||'Planned'
   const option=new Option(m.name+' · '+label,m.key||'')
   option.disabled=!m.key
   $('version').add(option)
@@ -166,7 +172,7 @@ async function init(){
   const key=$('version').value
   localStorage.setItem('judge-model',key)
   history.replaceState(null,'','/?'+new URLSearchParams({model:key,q:$('q').value,fight:id||''}))
-  if(data)chooseRound(key==='hughes'?1:0)
+  if(data)chooseRound(isRounds()?round||1:0)
  }
  $('q').value=new URLSearchParams(location.search).get('q')||''; $('q').oninput=search;await statusInfo();search();setInterval(statusInfo,30000)
 }

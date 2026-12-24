@@ -1,0 +1,20 @@
+select payload:"fight_id"::varchar as fight_id, payload:"side"::integer as side,
+       payload:"round_no"::integer as round_no, payload:"seconds"::integer as seconds,
+       payload:"audit_status"::varchar as audit_status,
+       payload:"knockdowns"::integer as knockdowns,
+       payload:"submission_attempts"::integer as submission_attempts,
+       payload:"reversals"::integer as reversals, payload:"control_seconds"::integer as control_seconds,
+       payload:"significant_landed"::integer as significant_landed,
+       payload:"significant_attempted"::integer as significant_attempted,
+       payload:"total_landed"::integer as total_landed, payload:"total_attempted"::integer as total_attempted,
+       payload:"takedowns_landed"::integer as takedowns_landed,
+       payload:"takedowns_attempted"::integer as takedowns_attempted,
+       payload:"head_landed"::integer as head_landed, payload:"head_attempted"::integer as head_attempted,
+       payload:"body_landed"::integer as body_landed, payload:"body_attempted"::integer as body_attempted,
+       payload:"leg_landed"::integer as leg_landed, payload:"leg_attempted"::integer as leg_attempted,
+       payload:"distance_landed"::integer as distance_landed,
+       payload:"distance_attempted"::integer as distance_attempted,
+       payload:"clinch_landed"::integer as clinch_landed, payload:"clinch_attempted"::integer as clinch_attempted,
+       payload:"ground_landed"::integer as ground_landed, payload:"ground_attempted"::integer as ground_attempted
+from {{ ref('snapshot_rows') }}
+where dataset = 'rounds'

@@ -27,10 +27,10 @@ def query(db,path):
                 return [dict(r) for r in model.execute('SELECT day,before,day_end FROM elo_history WHERE fighter_id=? ORDER BY day',(args['id'][0],))]
             return [dict(r) for r in model.execute('SELECT * FROM leaderboard ORDER BY rating DESC,name,fighter_id')]
     if url.path=='/api/models':
-        return [dict(name=name,key=key) for name,key in zip(modern.NAMES,['gracie','couture','hughes']+[None]*7)]
+        return [dict(name=name,key=key) for name,key in zip(modern.NAMES,['gracie','couture',*modern.ROUND_MODELS]+[None]*6)]
     if url.path=='/scale':
         key=args.get('model',['gracie'])[0]
-        if key not in ('gracie','couture','hughes'):raise ValueError('Unknown model')
+        if key not in ('gracie','couture',*modern.ROUND_MODELS):raise ValueError('Unknown model')
         if not db.execute('SELECT 1 FROM main.fights WHERE fight_id=?',(args['id'][0],)).fetchone():
             raise ValueError('Decision not found')
         if key!='gracie':

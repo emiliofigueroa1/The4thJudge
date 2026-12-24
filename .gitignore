@@ -24,3 +24,25 @@ elo-rankings.csv
 
 ingestion-data/
 /03-storing/ingestion-data
+
+# Local replay snapshots, media cache and server credentials
+/runtime/
+
+# GSP pipeline and API
+.venv*/
+.dbt*/
+**/__pycache__/
+*.py[co]
+*.key
+*.pem
+*.crt
+*.db
+runtime/
+profiles.yml
+target/
+logs/
+dbt_packages/
+.user.yml
+*.enc
+*.zip
+.checks/

@@ -4,6 +4,7 @@ from contextlib import closing
 from itertools import groupby
 import datetime as dt
 import json
+import math
 import sqlite3
 import subprocess
 
@@ -16,6 +17,7 @@ AUDIT = ROOT/'round_stats.sqlite'
 STORE = ROOT/'modern.sqlite'
 NAMES = ['Royce Gracie','Randy Couture','Matt Hughes','GSP','Anderson Silva','DJ',
          'Khabib Nurmagomedov','Islam Makhachev','Alexander Volkanovski','Jon Jones']
+ROUND_MODELS = ('hughes','gsp')
 EXTRA = ['knockdowns','takedownsLanded','submissionAttempts','reversals',
          'takedownAccuracy','opponentAttackFailureRate']
 ATTACK = ['significant_landed','significant_attempted','takedowns_landed','takedowns_attempted']
@@ -84,9 +86,12 @@ class Model:
         if decision:
             self.samples.append((pair[0]['fight_id'],number,normalized,votes or []))
 
+    def scales(self):
+        return self.cal.scales()
+
     def publish(self,store):
         if not self.cal.decisions:return
-        weights=self.cal.scales()
+        weights=self.scales()
         lines=[rm.model_line(self.key,weights)]
         for _,_,pair,_ in self.samples:
             for values in pair:lines.append(rm.sample_line(self.key,values,True))
@@ -98,6 +103,29 @@ class Model:
             store.execute('INSERT INTO comparisons VALUES (?,?,?,?,?,?,?)',
                 (self.key,fid,n,a[0],b[0],json.dumps([a[1],b[1]]),json.dumps(votes)))
         if next(results,None) is not None:raise ValueError('Unexpected Java result count')
+
+
+def transfer_weights(weights, fields):
+    """Retain the exact relative point values and endpoints of the in-fight factors."""
+    by_name={w['variable']:w for w in weights}
+    selected=[by_name[k] for k in fields]
+    total=math.fsum(w['points'] for w in selected)
+    if total<=0 or len(fields)!=len(set(fields)):
+        raise ValueError('Invalid round factor selection')
+    return [dict(w,position=i,points=w['points']*100/total) for i,w in enumerate(selected)]
+
+
+class GSP(Model):
+    """Score Hughes's round observations with Couture's fight calibration."""
+    def __init__(self,whole,rounds):
+        self.key='gsp'
+        self.fields=rounds.fields
+        self.samples=rounds.samples
+        self.cal=whole.cal
+        self.cutoff=whole.cutoff
+
+    def scales(self):
+        return transfer_weights(self.cal.scales(),self.fields)
 
 
 def fit(cutoff=None):
@@ -148,7 +176,7 @@ def fit(cutoff=None):
         if not 0<seconds<=300:continue
         votes=cards.get(key,[])
         rounds.observe(pair,seconds,majority(votes),history,n,votes)
-    return whole,rounds
+    return whole,rounds,GSP(whole,rounds)
 
 
 def rebuild():
@@ -178,7 +206,7 @@ def compare(fid,key):
         if not model:return dict(message='Waiting for complete judge scorecards.')
         rows=[dict(r) for r in db.execute('SELECT * FROM comparisons WHERE model=? AND fight_id=? ORDER BY round_no',(key,fid))]
     if not rows:return dict(message='Outside the modern sample or missing verified statistics. Choose Royce Gracie for the full archive.')
-    return dict(**model,score=rows[0],rounds=rows if key=='hughes' else [],elo=[])
+    return dict(**model,score=rows[0],rounds=rows if key in ROUND_MODELS else [],elo=[])
 
 
 if __name__=='__main__':

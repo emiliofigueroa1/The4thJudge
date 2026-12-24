@@ -11,7 +11,8 @@ def replay(cutoff='2024-01-01'):
             SELECT fight_id,result,method,end_round FROM fights JOIN events USING(event_id)
             JOIN participants USING(fight_id) WHERE side=1 AND date>=?""",(cutoff,))}
     for model in modern.fit(cutoff):
-        weights=model.cal.scales()
+        if not model.cal.decisions:continue
+        weights=model.scales()
         lines=[rm.model_line(model.key,weights)]
         samples=[s for s in model.samples if s[0] in later]
         for _,_,pair,_ in samples:
@@ -22,15 +23,20 @@ def replay(cutoff='2024-01-01'):
         for fid,n,_,votes in samples:
             a=next(scores)[0]
             b=next(scores)[0]
-            decisions[fid].append((a>b)-(a<b))
+            decisions[fid].append(a-b)
             judge=modern.majority(votes)
             if n and judge is not None:
                 counts['rounds']+=1
                 counts['match_round']+=int(a!=b and (a>b)==bool(judge))
         for fid,edges in decisions.items():
             result,method,n=later[fid]
-            if result not in ('W','L') or len(edges)!=(n if model.key=='hughes' else 1):continue
-            match=int((sum(edges)>0 and result=='W') or (sum(edges)<0 and result=='L'))
+            if result not in ('W','L') or len(edges)!=(n if model.key in modern.ROUND_MODELS else 1):continue
+            rounds=sum((edge>0)-(edge<0) for edge in edges)
+            direction=1 if result=='W' else -1
+            match=int(rounds*direction>0)
+            if model.key in modern.ROUND_MODELS:
+                counts['match_average']+=int(sum(edges)*direction>0)
+                counts['opposite_winners']+=int(rounds*sum(edges)<0)
             counts['fights']+=1
             counts['match_fight']+=match
             if method=='Decision - Split':

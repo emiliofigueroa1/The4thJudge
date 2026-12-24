@@ -1,12 +1,22 @@
 # The4thJudge
 
-A local Java scorer and Python dashboard for comparing UFC fights that went to a decision. Each fighter independently earns up to 100 points. Choose Royce Gracie (28 factors), Randy Couture (34 factors) or Matt Hughes (27 factors per round). Career Elo spans every fight method. Each fight has a breakdown showing which statistics contributed to each score.
+A local Java scorer and Python dashboard for comparing UFC fights that went to a decision. Each fighter independently earns up to 100 points. Choose Royce Gracie (28 factors), Randy Couture (34 factors) Matt Hughes (27 round-calibrated factors) or GSP (27 fight-calibrated factors per round). Career Elo spans every fight method. Each fight has a breakdown showing which statistics contributed to each score.
 
 [Explore the 28 scoring scales and Elo formulas](SCORING.md)
 
 [Modern scoring, judge panels and evaluation](MODERN.md)
 
-## Quick start
+## Current project
+
+Start with the [GSP setup guide](GSP.md) for the historical replay pipeline and the [Next.js frontend](frontend/). The [Java engine](engine/) scores completed actions and control in historical rounds. The [pipeline](pipeline/) prepares the local snapshot used by the [read-only API](api/) and replay archive. The [warehouse project](warehouse/) contains the Snowflake and dbt setup. Keep credentials, snapshots and generated data local.
+
+The earlier scorer, calibration methods and dashboard below remain available. Their databases differ from the GSP serving snapshot.
+
+## Frontend
+
+The [Next.js replay arcade](frontend/) contains the React screens, historical fight browser, animated replays, Elo boards and read-only archive route. See the [frontend guide](frontend/README.md) for setup and data requirements. The [legacy HTML pages](frontend/legacy/) remain linked to the existing dashboard so its paths keep working.
+
+## Original dashboard quick start
 
 Use macOS or Linux with Python 3.9+, curl and a JDK 17 or newer with both `java` and `javac` on PATH. The monitor uses Unix file locking.
 

@@ -48,6 +48,29 @@ class ModernTests(unittest.TestCase):
         self.assertEqual(model.cal.decisions,0)
         self.assertEqual(len(model.samples),1)
 
+    def test_gsp_preserves_relative_weights_and_thresholds(self):
+        original=[dict(variable=k,points=p,position=i,high=h,low=0,preferred='Higher')
+                  for i,(k,p,h) in enumerate([('knockdowns',20,1.875),('heightCm',10,190),
+                                             ('significantStrikesLanded',70,200)])]
+        weights=modern.transfer_weights(original,['significantStrikesLanded','knockdowns'])
+        self.assertEqual([r['position'] for r in weights],[0,1])
+        self.assertEqual([r['high'] for r in weights],[200,1.875])
+        self.assertAlmostEqual(sum(r['points'] for r in weights),100)
+        self.assertAlmostEqual(weights[0]['points']/weights[1]['points'],3.5)
+        self.assertEqual(original[0]['points'],20)
+        self.assertEqual(modern.pace('significantStrikesLanded',30,300),90)
+
+    def test_gsp_needs_no_judge_round_labels(self):
+        whole=modern.Model('couture',['knockdowns','heightCm'],'2024-01-01')
+        whole.cal.observe([[1,185],[0,180]],[[1,185],[0,180]],[900,900],1,True)
+        rounds=modern.Model('hughes',['knockdowns'],'2024-01-01')
+        gsp=modern.GSP(whole,rounds)
+        self.assertEqual(rounds.cal.decisions,0)
+        self.assertAlmostEqual(gsp.scales()[0]['points'],100)
+        self.assertEqual(gsp.scales()[0]['high'],whole.scales()[0]['high'])
+        self.assertEqual(gsp.cutoff,whole.cutoff)
+        self.assertIs(gsp.samples,rounds.samples)
+
     def test_third_bucket_separate_pointer(self):
         with tempfile.TemporaryDirectory() as tmp:
             files={(ingestion.ROUND,'v1/example'):b'example'}

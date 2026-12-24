@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#080616" />
+    <title>The Fourth Judge</title>
+    <link rel="stylesheet" href="/arcade.css" />
+    <script defer src="/art.js"></script>
+    <script defer src="/arcade.js"></script>
+  </head>
+  <body>
+    <svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="archive" viewBox="0 0 20 20">
+        <path d="M1 2h18v6h-1v10H2V8H1zm2 2v2h14V4zm1 4v8h12V8zm3 2h6v2H7z" fill-rule="evenodd" />
+      </symbol>
+      <symbol id="trophy" viewBox="0 0 20 20">
+        <path
+          d="M5 1h10v2h5v5h-2v2h-3v1h-2v2h-2v3h4v2H5v-2h4v-3H7v-2H5v-1H2V8H0V3h5zm0 4H2v2h1v1h2zm10 0v3h2V7h1V5zM7 3v5h2V3z"
+          fill-rule="evenodd"
+        />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 20 20">
+        <path d="M1 1h7v2H3v5H1zM12 1h7v7h-2V3h-5zM1 12h2v5h5v2H1zM17 12h2v7h-7v-2h5z" />
+      </symbol>
+      <symbol id="back" viewBox="0 0 20 20">
+        <path d="M7 3h3v3H7v2h12v4H7v2h3v3H7v-2H5v-2H3v-2H1V9h2V7h2V5h2z" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 14 14"><path d="M1 0h3v2h3v2h3v2h3v2h-3v2H7v2H4v2H1z" /></symbol>
+      <symbol id="close" viewBox="0 0 20 20">
+        <path
+          d="M2 2h3v2h2v2h2v2h2V6h2V4h2V2h3v3h-2v2h-2v2h-2v2h2v2h2v2h2v3h-3v-2h-2v-2h-2v-2H9v2H7v2H5v2H2v-3h2v-2h2v-2h2V9H6V7H4V5H2z"
+        />
+      </symbol>
+      <symbol id="swap" viewBox="0 0 20 20">
+        <path d="M1 5h12V2h2v2h2v2h2v2h-2v2h-2V8H1zm18 7H5v-2H3v2H1v2h2v2h2v2h2v-3h12z" />
+      </symbol>
+    </svg>
+    <div id="arena" aria-hidden="true"><div class="flash"></div></div>
+    <header>
+      <nav aria-label="Main">
+        <a id="homeLink" href="#home"
+          ><svg><use href="#back" /></svg>Home</a
+        >
+        <a id="matchLink" href="#match"
+          ><svg><use href="#play" /></svg>Matchup</a
+        >
+        <a id="historyLink" href="#history"
+          ><svg><use href="#archive" /></svg>Fight archive</a
+        >
+        <a id="rankLink" href="#elo"
+          ><svg><use href="#trophy" /></svg>Elo rankings</a
+        >
+      </nav>
+      <div class="utilities">
+        <button id="help" aria-label="How it works" title="How it works">?</button
+        ><button id="full" aria-label="Toggle fullscreen" title="Fullscreen">
+          <svg><use href="#expand" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="home" aria-labelledby="name">
+        <div class="splash">
+          <h1 id="name" aria-label="The Fourth Judge">
+            <span class="the"><i></i>THE<i></i></span
+            ><canvas width="146" height="15" id="logo" aria-hidden="true">FOURTH JUDGE</canvas>
+          </h1>
+          <p>Predicting the most unpredictable sport</p>
+          <a class="gold start" href="#match"
+            ><svg><use href="#play" /></svg><span>Click to explore a world of UFC imagination</span></a
+          >
+        </div>
+      </section>
+      <section id="stage" hidden>
+        <div class="setup" id="setup">
+          <label>Weight class<select id="division"></select></label>
+          <div>
+            <span>Rounds</span>
+            <div id="length">
+              <button aria-pressed="true">3</button><button aria-pressed="false">5</button>
+            </div>
+          </div>
+        </div>
+        <div class="historyTitle" id="event" hidden></div>
+        <div class="versus">
+          <button id="red" class="red corner"></button><b>VS</b
+          ><button id="blue" class="blue corner"></button>
+        </div>
+        <div class="ring" aria-hidden="true">
+          <div class="actor red"><canvas width="52" height="56"></canvas></div>
+          <div class="actor blue"><canvas width="52" height="56"></canvas></div>
+        </div>
+        <div class="actions" id="actions"></div>
+      </section>
+      <section id="elo" hidden>
+        <div class="rankhead">
+          <h1>
+            <svg><use href="#trophy" /></svg>Elo rankings
+          </h1>
+          <div class="filters">
+            <label>Year<select id="year"></select></label
+            ><label>Division<select id="pool"></select></label>
+          </div>
+        </div>
+        <p id="cutoff"></p>
+        <div id="boards"></div>
+      </section>
+    </main>
+    <dialog id="modal" aria-labelledby="heading">
+      <div class="bar">
+        <h2 id="heading"></h2>
+        <button id="closeModal" aria-label="Close">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <p id="message" role="status" hidden></p>
+  </body>
+</html>

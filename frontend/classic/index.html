@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The4thJudge · Decision archive</title><link rel="stylesheet" href="/screen.css">
+<script defer src="/screen.js"></script></head>
+<body>
+<header><div class="frame top"><strong><span class="mark">IV</span>The4thJudge</strong>
+<span class="kicker">Local / Read only</span></div></header>
+<main class="frame">
+<nav aria-label="Archive views"><button data-view="decisions">Decisions</button><button data-view="ratings">Rankings</button><button data-view="reference">API reference</button></nav>
+<section id="decisions">
+<form id="search"><input id="term" aria-label="Search fighter or event" placeholder="Search fighter or event" maxlength="90"><button>Find</button></form>
+<div class="split"><aside><div class="kicker" id="count">Loading decisions…</div><div id="choices"></div>
+<div class="pages"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></div></aside>
+<article id="detail" aria-live="polite"></article></div>
+</section>
+<section id="ratings" hidden><h1>Career Elo</h1>
+<form id="filter"><input id="division" aria-label="Division" placeholder="Division, e.g. Lightweight" maxlength="90"><button>Show rankings</button></form>
+<div id="board"></div></section>
+<section id="reference" hidden><h1>API reference</h1><p>For scripts, use https://127.0.0.1:8443 with a bearer token.</p><div id="endpoints"></div></section>
+<p id="message" role="status"></p>
+</main></body></html>

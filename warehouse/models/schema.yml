@@ -1,0 +1,63 @@
+version: 2
+models:
+  - name: release_manifest
+    description: Single manifest for the selected release.
+  - name: snapshot_rows
+    description: Parsed records from six immutable objects in one release.
+  - name: stg_fighters
+    columns:
+      - name: fighter_id
+        data_tests: [unique, not_null]
+  - name: stg_fights
+    columns:
+      - name: fight_id
+        data_tests: [unique, not_null]
+      - name: date
+        data_tests: [not_null]
+      - name: decision
+        data_tests: [not_null]
+  - name: stg_participants
+    columns:
+      - name: fight_id
+        data_tests: [not_null]
+      - name: result
+        data_tests: [not_null]
+  - name: stg_decisions
+    columns:
+      - name: fight_id
+        data_tests: [unique, not_null]
+      - name: cards_available
+        data_tests: [not_null]
+  - name: stg_judge_rounds
+    columns:
+      - name: judge
+        data_tests: [not_null]
+      - name: round_no
+        data_tests: [not_null]
+  - name: stg_rounds
+    columns:
+      - name: audit_status
+        data_tests: [not_null]
+  - name: eligible_fights
+    description: Two linked athletes with complete paired rounds and acceptable evidence.
+    columns:
+      - name: fight_id
+        data_tests: [unique, not_null]
+  - name: fct_java_input
+    description: Ordered column contract for the private engine. Includes all eligible outcomes.
+    columns:
+      - name: fighter_id
+        data_tests: [not_null]
+      - name: seconds
+        data_tests: [not_null]
+  - name: mart_decisions
+    description: Decision archive with the official result and scorecard availability.
+    columns:
+      - name: fight_id
+        data_tests: [unique, not_null]
+  - name: mart_rounds
+    description: Public fields for eligible decisions, excluding internal calibration data.
+  - name: mart_judge_rounds
+    description: Validated cards for eligible decisions with observed judging evidence.
+  - name: mart_fighter_history
+    description: All eligible fight results by fighter.
