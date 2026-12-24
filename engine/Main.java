@@ -33,7 +33,9 @@ public final class Main {
         var ratings=new Ratings();
         var careers=new Careers();
         Path dir=Files.createDirectories(Path.of(args[1]));
-        try (var factors=new Tsv(dir,"weights","factor wins comparisons percent points cap");
+        try (var factors=new Tsv(dir,"weights","factor wins comparisons percent points category");
+             var curves=new Tsv(dir,"curves","factor points reference_90_per_5min positive_rounds");
+             var credits=new Tsv(dir,"round_credits","fight_id round_no side factor points");
              var scores=new Tsv(dir,"scores","fight_id round_no side fighter_id score");
              var verdicts=new Tsv(dir,"verdicts","fight_id rounds_a rounds_b ties winner_side");
              var board=new Tsv(dir,"ratings","fighter_id division rating bouts provisional rank");
@@ -42,14 +44,14 @@ public final class Main {
              var career=new Tsv(dir,"careers","fighter_id division bouts seconds performance "+
                      "significant_landed_per_minute significant_accuracy takedowns_per_15 "+
                      "knockdowns_per_15 control_per_15")) {
-            calibration.write(factors);
+            calibration.write(factors,curves);
             int start=0;
             while (start<fights.size()) {
                 int end=start+1;
                 while (end<fights.size() && fights.get(end).day().equals(fights.get(start).day())) end++;
                 var day=fights.subList(start,end);
                 for (Fight f:day) {
-                    var performance=Judging.evaluate(f,calibration.forFight(f),scores,verdicts);
+                    var performance=Judging.evaluate(f,calibration.forFight(f),scores,verdicts,credits);
                     careers.observe(f,performance);
                 }
                 ratings.replayDay(day,history);

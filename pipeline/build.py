@@ -51,7 +51,7 @@ def read_tsv(db,folder,table):
         db.executemany(f"insert into {table} values ({','.join('?' for _ in names)})",clean())
 
 def publish(db,folder,identifier):
-    # Expose only the projection below. Never copy weights, training rows or breakdowns.
+    # Expose only the projection below. Only earned points leave the scorer. Keep training rows and parameters private.
     for name in OUTPUTS:read_tsv(db,folder,name)
     for name in ('fights','participants','judge_rounds'):
         db.execute(f'CREATE TABLE {name} AS SELECT s.* FROM stg_{name} s JOIN eligible_fights USING(fight_id)')
@@ -75,6 +75,8 @@ def publish(db,folder,identifier):
         'Unexpected verdict':'SELECT 1 FROM fights LEFT JOIN verdicts v USING(fight_id) WHERE (v.fight_id IS NOT NULL)<>decision',
         'Incorrect pair':'SELECT 1 FROM scores s JOIN participants p USING(fight_id,side) WHERE p.fighter_id<>s.fighter_id',
         'Missing round score':'SELECT 1 FROM rounds r LEFT JOIN scores s USING(fight_id,side,round_no) WHERE s.score IS NULL',
+        'Round points do not reconcile':'''SELECT 1 FROM scores s LEFT JOIN round_credits c USING(fight_id,round_no,side)
+            GROUP BY s.fight_id,s.round_no,s.side HAVING count(c.points)=0 OR abs(sum(c.points)-s.score)>1e-8''',
         'Invalid score':'SELECT 1 FROM scores WHERE typeof(score) NOT IN ("integer","real") OR score NOT BETWEEN 0 AND 100',
         'Unqualified ranking':'SELECT 1 FROM ratings WHERE (provisional=1 OR bouts<3) AND rank IS NOT NULL',
         'Elo omissions':"SELECT 1 FROM participants p LEFT JOIN history h ON h.fight_id=p.fight_id AND h.fighter_id=p.fighter_id AND h.division='ALL' WHERE h.before IS NULL"}

@@ -31,7 +31,7 @@ test('Yan and O’Malley have independent official and model results', () => {
   assert.equal(f.sides[1].nc, 1);
 });
 test('Draw handling and correct side order for the reviewed Yan panel', () => {
-  assert.equal(get({ id: '3bd789bcfb12368d' }).verdict.winner_side, 0);
+  assert.equal(get({ id: '43885ee6cc5ed241' }).verdict.winner_side, 0);
   const f = get({ id: 'e262f5e588b149a6' });
   assert.equal(f.sides[f.official - 1].name, 'Petr Yan');
   assert.equal(f.evidence.status, 'sheet_reviewed');
@@ -103,4 +103,24 @@ test('Decision, stoppage, strike and hold families draw in both directions', () 
         assert.ok(draws > 0);
       }
   }
+});
+
+test('Raw strike splits reconcile and only six earned categories contribute to a decision', () => {
+  const f = get({ id: 'e1d33aa47b35d021' });
+  for (const r of f.rounds) {
+    assert.equal(r.significant_landed, r.head_landed + r.body_landed + r.leg_landed);
+    assert.equal(r.significant_landed, r.distance_landed + r.clinch_landed + r.ground_landed);
+    assert.deepEqual(Object.keys(r.earned).sort(), [
+      'control_seconds',
+      'knockdowns',
+      'other_landed',
+      'reversals',
+      'significant_landed',
+      'takedowns_landed',
+    ]);
+    const total = f.scores.find((s) => s.round_no === r.round_no && s.side === r.side).score;
+    assert.ok(Math.abs(Object.values(r.earned).reduce((a, b) => a + b, 0) - total) < 1e-8);
+  }
+  const nine = f.rounds.find((r) => r.round_no === 3 && r.takedowns_landed === 9);
+  assert.ok(nine.earned.takedowns_landed > 8.5 && nine.earned.takedowns_landed < 8.87);
 });

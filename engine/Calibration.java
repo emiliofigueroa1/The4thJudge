@@ -8,13 +8,34 @@ import java.util.stream.IntStream;
 /** Historical support for measured outcomes, including reversals and control time. */
 final class Calibration {
     static final LocalDate CUTOFF=LocalDate.of(2024,1,1);
+    // Preserve the existing allocation and leave-one-out policy. These twelve
+    // historical comparisons fund six categories, never twelve round awards.
+    private static final String[] SOURCES={
+        "significant_landed","ground_landed","head_landed","total_landed",
+        "knockdowns","takedowns_landed","control_seconds","distance_landed",
+        "clinch_landed","body_landed","leg_landed","reversals"};
+    private static final int[] COLUMNS=Arrays.stream(SOURCES).mapToInt(name->{
+        int index=Arrays.asList(Fight.HEADER.split("\t")).indexOf(name)-9;
+        if (index<0) throw new IllegalStateException("Missing budget source "+name);
+        return index;
+    }).toArray();
+    static Performance.Factor category(String name) {
+        return switch (name) {
+            case "head_landed","body_landed","leg_landed","distance_landed","clinch_landed","ground_landed"
+                -> Performance.Factor.significant_landed;
+            case "total_landed" -> Performance.Factor.other_landed;
+            default -> Performance.Factor.valueOf(name);
+        };
+    }
+
     private static final int N=Performance.FACTORS.length;
     private static final int FLOOR_BPS=4500;
     private static final int MAX_FACTORS=16;
-    private final int[] wins=new int[N], comparisons=new int[N];
-    private final double[] caps=new double[N];
+    private final int[] wins=new int[SOURCES.length], comparisons=new int[SOURCES.length];
+    private final int[] positiveRounds=new int[N];
+    private final double[] references=new double[N];
     private final Scale baseline;
-    record Scale(int[] cents,double[] caps) {}
+    record Scale(int[] cents,double[] references) {}
 
     Calibration(List<Fight> history) {
         List<List<Double>> samples=new ArrayList<>();
@@ -22,24 +43,23 @@ final class Calibration {
         for (Fight fight : history) {
             if (!fight.day().isBefore(CUTOFF)) continue;
             if (fight.labelled()) update(fight,1,wins,comparisons);
-            if (fight.total().seconds()<300) continue;
-            for (Performance.Factor f: Performance.FACTORS) {
-                for (int side=1;side<=2;side++) {
-                    double value=f.observation(fight.total(),side);
-                    if (Double.isFinite(value)) samples.get(f.ordinal()).add(value);
+            // Sample only complete five-minute rounds, including earlier rounds of finishes.
+            for (Fight.Round round:fight.rounds()) {
+                if (round.seconds()!=300) continue;
+                for (Performance.Factor f:Performance.FACTORS) {
+                    for (int side=1;side<=2;side++) {
+                        double value=f.observation(round,side);
+                        if (Double.isFinite(value)&&value>0) samples.get(f.ordinal()).add(value);
+                    }
                 }
             }
         }
-        for (Performance.Factor f: Performance.FACTORS) {
+        for (Performance.Factor f:Performance.FACTORS) {
             int i=f.ordinal();
             List<Double> values=samples.get(i);
             values.sort(null);
-            if (values.isEmpty()) throw new IllegalArgumentException("Missing calibration values for "+f);
-            boolean strikes=(f==Performance.Factor.significant_landed || f==Performance.Factor.total_landed);
-            double cap=percentile(values,strikes?0.99:0.95);
-            if (strikes) cap=Math.max(200,cap);
-            if (cap==0) cap=values.get(values.size()-1);
-            caps[i]=cap>0 ? cap : 1;
+            positiveRounds[i]=values.size();
+            references[i]=values.isEmpty()?1:percentile(values,0.999);
         }
         baseline=scale(wins,comparisons);
     }
@@ -49,10 +69,10 @@ final class Calibration {
     }
 
     private static void update(Fight fight,int delta,int[] w,int[] n) {
-        for (Performance.Factor f:Performance.FACTORS) {
-            double a=f.observation(fight.total(),1), b=f.observation(fight.total(),2);
+        for (int i=0;i<SOURCES.length;i++) {
+            int column=COLUMNS[i];
+            double a=fight.total().first()[column], b=fight.total().second()[column];
             if (!Double.isFinite(a)||!Double.isFinite(b)||a==b) continue;
-            int i=f.ordinal();
             n[i]+=delta;
             if ((a>b)==fight.result().equals("W")) w[i]+=delta;
         }
@@ -62,10 +82,19 @@ final class Calibration {
     static int basisPoints(int w,int n) {
         return n==0 ? 0 : (int)Math.rint(10000.0*w/n);
     }
+    private static int[] allocations(int[] w,int[] n) {
+        int[] rates=new int[SOURCES.length];
+        for (int i=0;i<rates.length;i++) rates[i]=basisPoints(w[i],n[i]);
+        return points(rates);
+    }
+
     private Scale scale(int[] w,int[] n) {
-        int[] rates=new int[N];
-        for (int i=0;i<N;i++) rates[i]=basisPoints(w[i],n[i]);
-        return new Scale(points(rates),caps);
+        int[] budgets=new int[N], units=allocations(w,n);
+        for (int i=0;i<units.length;i++) budgets[category(SOURCES[i]).ordinal()]+=units[i];
+        for (Performance.Factor f:Performance.FACTORS)
+            if (positiveRounds[f.ordinal()]==0 && budgets[f.ordinal()]>0)
+                throw new IllegalArgumentException("Missing five-minute reference for "+f);
+        return new Scale(budgets,references);
     }
 
     // Apply the cutoff and limit after excluding the current fight's label.
@@ -96,11 +125,14 @@ final class Calibration {
         return scale(w,n);
     }
 
-    void write(Main.Tsv file) throws java.io.IOException {
+    void write(Main.Tsv file,Main.Tsv curves) throws java.io.IOException {
+        int[] units=allocations(wins,comparisons);
+        for (int i=0;i<units.length;i++)
+            file.row(SOURCES[i],wins[i],comparisons[i],basisPoints(wins[i],comparisons[i])/100.0,
+                units[i]/100.0,category(SOURCES[i]));
         for (Performance.Factor f:Performance.FACTORS) {
             int i=f.ordinal();
-            file.row(f,wins[i],comparisons[i],basisPoints(wins[i],comparisons[i])/100.0,
-                baseline.cents()[i]/100.0,caps[i]);
+            curves.row(f,baseline.cents()[i]/100.0,references[i],positiveRounds[i]);
         }
     }
 }

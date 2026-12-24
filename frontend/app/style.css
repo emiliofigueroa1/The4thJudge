@@ -975,3 +975,18 @@ th {
     flex-wrap: wrap;
   }
 }
+
+.earned {
+  display: block;
+  font: 600 13px/1.5 var(--mono);
+  color: var(--gold);
+}
+.strike-title {
+  margin-top: 1.4em;
+  font: 700 22px var(--buttons);
+}
+@media (max-width: 400px) {
+  .earned {
+    font-size: 11px;
+  }
+}

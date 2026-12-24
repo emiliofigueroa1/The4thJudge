@@ -172,23 +172,51 @@ function Table({ heads, rows, mark = false }) {
     </table>
   );
 }
-const fields = {
+const categories = {
   significant_landed: 'Significant strikes',
-  total_landed: 'Total strikes',
-  head_landed: 'Head',
-  body_landed: 'Body',
-  leg_landed: 'Legs',
-  distance_landed: 'Distance',
-  clinch_landed: 'Clinch',
-  ground_landed: 'Ground',
+  other_landed: 'Other strikes',
   knockdowns: 'Knockdowns',
-  takedowns_landed: 'Takedowns',
-  reversals: 'Reversals',
+  takedowns_landed: 'Takedowns landed',
   control_seconds: 'Control (s)',
+  reversals: 'Reversals',
 };
+const targets = { head_landed: 'Head', body_landed: 'Body', leg_landed: 'Legs' };
+const positions = { distance_landed: 'Distance', clinch_landed: 'Clinch', ground_landed: 'Ground' };
+
 function RoundStats({ fight: f }) {
   const [number, setNumber] = useState(1);
-  const pair = f.rounds.filter((x) => x.round_no === number);
+  const pair = [1, 2].map((side) => f.rounds.find((r) => r.round_no === number && r.side === side));
+  const names = f.sides.map((s) => s.name);
+  const scored = pair.every((r) => r?.earned);
+  const raw = (fields) =>
+    Object.entries(fields).map(([key, label]) => [label, ...pair.map((r) => r?.[key])]);
+  const rows = Object.entries(categories).map(([key, label]) => [
+    label,
+    ...pair.map((r, i) => {
+      const value =
+        key === 'other_landed'
+          ? r?.total_landed == null || r.significant_landed == null
+            ? null
+            : r.total_landed - r.significant_landed
+          : r?.[key];
+      const points = r?.earned?.[key];
+      return (
+        <span key={i}>
+          {value ?? '—'}
+          {scored && (
+            <small className="earned">{points == null ? 'Excluded' : points.toFixed(2) + ' pts'}</small>
+          )}
+        </span>
+      );
+    }),
+  ]);
+  if (scored)
+    rows.push([
+      'Round score',
+      ...[1, 2].map((side) =>
+        f.scores.find((r) => r.round_no === number && r.side === side)?.score?.toFixed(2),
+      ),
+    ]);
   return (
     <>
       <div className="rounds">
@@ -198,16 +226,27 @@ function RoundStats({ fight: f }) {
           </button>
         ))}
       </div>
+      {scored && (
+        <p className="note">
+          Gold shows points earned. Each additional action earns a little less. Totals use unrounded
+          points.
+        </p>
+      )}
+      <Table heads={['Recorded', ...names]} rows={rows} />
+      <p className="note">
+        Other strikes = total strikes minus significant strikes. A dash means the measurement is missing.
+      </p>
+      <h3 className="strike-title">Strike breakdown</h3>
       <Table
-        heads={['Recorded', ...f.sides.map((s) => s.name)]}
-        rows={Object.entries(fields).map(([field, label]) => [
-          label,
-          ...[1, 2].map((n) => pair.find((r) => r.side === n)?.[field]),
-        ])}
+        heads={['Landed', ...names]}
+        rows={raw({ total_landed: 'Total strikes', significant_landed: 'Significant strikes' })}
       />
       <p className="note">
-        Strikes and takedowns count completed actions. A dash indicates a missing measurement.
+        Target and position describe the same significant strikes.
+        {scored ? ' Each landed strike earns credit once.' : ''}
       </p>
+      <Table heads={['By target', ...names]} rows={raw(targets)} />
+      <Table heads={['By position', ...names]} rows={raw(positions)} />
     </>
   );
 }
@@ -309,7 +348,8 @@ export function Details({ fight: f }) {
           </p>
           <Table heads={['Round', ...names]} rows={rounds} mark />
           <p className="note">
-            Each fighter earns up to 100 points per round. The higher unrounded score wins that round.
+            Each fighter earns up to 100 points per round. The higher unrounded score wins that round.{' '}
+            {f.rounds[0]?.earned && 'Open Round stats to see each category’s points.'}
           </p>
         </>
       )}

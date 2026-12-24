@@ -46,6 +46,36 @@ class LocalRelease(unittest.TestCase):
             cents[i]+=1
         self.assertEqual([Decimal(row['points'])*100 for row in rows],cents)
 
+    def test_round_curves(self):
+        # Independent reconstruction from recorded full rounds, including rounds before a finish.
+        from math import ceil
+        private=current()/'private'
+        with (private/'weights.tsv').open() as f:
+            weights=list(csv.DictReader(f,delimiter='\t'))
+        with (private/'curves.tsv').open() as f:
+            curves=list(csv.DictReader(f,delimiter='\t'))
+        self.assertEqual(len(curves),6)
+        self.assertEqual(sum(Decimal(r['points']) for r in curves),100)
+        with closing(sqlite3.connect((RUN/'stats/landed.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+            for row in curves:
+                name=row['factor']
+                sources=[r for r in weights if r['category']==name]
+                self.assertEqual(len(sources),7 if name=='significant_landed' else 1)
+                self.assertEqual(sum(Decimal(r['points']) for r in sources),Decimal(row['points']))
+                self.assertIn(name,['significant_landed','other_landed','knockdowns',
+                                    'control_seconds','takedowns_landed','reversals'])
+                column='total_landed-significant_landed' if name=='other_landed' else name
+                data=db.execute(f"""SELECT {column} FROM fighter_rounds
+                    WHERE eligible=1 AND seconds=300 AND date<'2024-01-01' AND ({column})>0
+                    ORDER BY 1""").fetchall()
+                self.assertEqual(len(data),int(row['positive_rounds']))
+                self.assertEqual(data[ceil(.999*len(data))-1][0],float(row['reference_90_per_5min']))
+        with closing(sqlite3.connect((RUN/'serving.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+            missing=db.execute("""SELECT 1 FROM scores s LEFT JOIN round_credits c USING(fight_id,round_no,side)
+                GROUP BY s.fight_id,s.round_no,s.side
+                HAVING count(c.points)=0 OR abs(sum(c.points)-s.score)>1e-8 LIMIT 1""").fetchone()
+            self.assertIsNone(missing)
+
     def test_replay_without_attempts(self):
         # Run all history again with every attempt blank, including submissions.
         release=current()
@@ -71,7 +101,7 @@ class LocalRelease(unittest.TestCase):
                     out.writerow(row)
             subprocess.run([java_bin('javac'),'-d',tmp,*sorted((ROOT/'engine').glob('*.java'))],check=True)
             subprocess.run([java_bin('java'),'-cp',tmp,'Main',stripped,tmp],check=True)
-            for name in ('weights.tsv','scores.tsv','verdicts.tsv','history.tsv','ratings.tsv'):
+            for name in ('weights.tsv','curves.tsv','scores.tsv','round_credits.tsv','verdicts.tsv','history.tsv','ratings.tsv'):
                 self.assertTrue((tmp/name).read_bytes()==(expected/name).read_bytes(),name)
             def performances(folder):
                 with (folder/'careers.tsv').open() as file:

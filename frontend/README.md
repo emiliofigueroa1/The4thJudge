@@ -12,7 +12,7 @@ On macOS, after installing dependencies and supplying the snapshot, double-click
 
 1. Open **Fight archive**. Select Decisions, Knockouts or Submissions. Search by event, name, or a pair like `Yan vs O'Malley` in either order. Clear filters when switching categories if you want to see all fights.
 2. Pick a bout. **Go** starts the animation. **Skip** jumps to the result. **Replay** repeats it. The red fox and blue wolf represent the two corners. The moves are symbolic. With reduced motion enabled the result appears directly.
-3. Open **Fight details** for the official result, event, referee when available, and completed actions by round. Decisions include the saved model scores and a Judges tab. Expand a judge to see available rounds. The comparison banner compares winners. It does not require identical round counts.
+3. Open **Fight details** for the official result, event, referee when available, and completed actions by round. Decisions include the saved model scores and a Judges tab. Expand a judge to see available rounds. Under **Round stats**, gold numbers show earned points. Check [the curve definitions](../docs/ENGINE.md) and [the SQL audit](../docs/round_curve_audit.sql) to verify the six categories. The comparison banner compares winners. It does not require identical round counts.
 4. **Elo rankings** shows the saved rating history from 2012 through 2026. Select a year and pool or see the boards together. Selecting a name opens that fighter's decisions.
 
 | Example | Expected result in the current archive |

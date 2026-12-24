@@ -4,14 +4,17 @@ unsetopt BG_NICE
 umask 077
 cd "$(dirname "$0")/frontend"
 export NEXT_TELEMETRY_DISABLED=1
-url=http://127.0.0.1:3000/
 ready() {
   /usr/bin/curl --noproxy '*' -fsS --max-time 2 "$url" 2>/dev/null | /usr/bin/grep -q '<title>The Fourth Judge · Replay Arcade</title>'
 }
-if ready; then
-  /usr/bin/open "$url"
-  exit 0
-fi
+# Prefer a running replay preview if the previous build still occupies port 3000.
+for port in 3001 3000; do
+  url="http://127.0.0.1:$port/"
+  if ready; then
+    /usr/bin/open "$url"
+    exit 0
+  fi
+done
 NODE="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
 if [[ ! -x "$NODE" ]]; then
   export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"

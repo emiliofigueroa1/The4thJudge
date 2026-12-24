@@ -19,6 +19,7 @@ TABLES={
     'rounds':'fight_id TEXT,side INTEGER,round_no INTEGER,seconds INTEGER,audit_status TEXT,'+','.join(m+' INTEGER' for m in METRICS)+',PRIMARY KEY(fight_id,side,round_no)'}
 JAVA=['fight_id','date','division','method','round_no','seconds','side','fighter_id','result']+METRICS
 OUTPUTS={'scores':'fight_id TEXT,round_no INTEGER,side INTEGER,fighter_id TEXT,score REAL,PRIMARY KEY(fight_id,round_no,side)',
+    'round_credits':'fight_id TEXT,round_no INTEGER,side INTEGER,factor TEXT,points REAL NOT NULL CHECK(points BETWEEN 0 AND 100),PRIMARY KEY(fight_id,round_no,side,factor)',
     'verdicts':'fight_id TEXT PRIMARY KEY,rounds_a INTEGER,rounds_b INTEGER,ties INTEGER,winner_side INTEGER',
     'ratings':'fighter_id TEXT,division TEXT,rating REAL,bouts INTEGER,provisional INTEGER,rank INTEGER,PRIMARY KEY(fighter_id,division)',
     'history':'fight_id TEXT,fighter_id TEXT,division TEXT,before REAL,after REAL,PRIMARY KEY(fight_id,fighter_id,division)',

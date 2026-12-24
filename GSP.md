@@ -74,7 +74,7 @@ WHERE fight_id = 'e262f5e588b149a6'
 ORDER BY round_no, side;
 ```
 
-The GSP scorer evaluates [all 12 completed-action and control measurements](docs/ENGINE.md) using a 45% historical threshold and a maximum of 16 factors. All 12 qualify on the current data. Recording an attempt, miss or accuracy percentage adds no points to either side. The archives refresh through the same build as the weekly collector, with no new cloud destination.
+The GSP scorer [pools 12 historical allocations into six scoring curves](docs/ENGINE.md). It retains target and position counts, scores significant volume once and awards diminishing credit for additional actions. Recording an attempt, miss or accuracy percentage adds no points to either side. The archives refresh through the same build as the weekly collector, with no new cloud destination.
 
 ## Job boundaries
 

@@ -43,6 +43,13 @@ record Fight(String id, LocalDate day, String division, String method, String a,
         for (int i = 4; i < x.length; i+=2) {
             if (x[i] > x[i+1]) throw new IllegalArgumentException("Landed exceeds attempted in " + row[0]);
         }
+        // A target triplet and a position triplet both partition significant strikes.
+        if (x[4]>x[6]) throw new IllegalArgumentException("Significant exceeds total in "+row[0]);
+        for (int start:new int[]{10,16}) {
+            double parts=x[start]+x[start+2]+x[start+4];
+            if (Double.isFinite(x[4]) && Double.isFinite(parts) && parts!=x[4])
+                throw new IllegalArgumentException("Strike breakdown mismatch in "+row[0]);
+        }
         return x;
     }
 

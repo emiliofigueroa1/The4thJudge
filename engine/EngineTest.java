@@ -28,20 +28,20 @@ public final class EngineTest {
     private static void verifyScores() {
         var sample=bout("a","2024-01-01","Lightweight","Decision - Split","W",300,20,4);
         Fight.Round r=sample.total();
-        near(Performance.Factor.significant_landed.observation(r,1),60);
-        check(Performance.FACTORS.length==12,"All twelve recorded outcomes are candidates");
+        near(Performance.Factor.significant_landed.observation(r,1),20);
+        check(Performance.FACTORS.length==6,"Six nonduplicated scoring channels");
         int[] cents=new int[Performance.FACTORS.length];
         cents[Performance.Factor.significant_landed.ordinal()]=5000;
         cents[Performance.Factor.control_seconds.ordinal()]=5000;
-        double[] caps=new double[cents.length];
-        Arrays.fill(caps,1);
-        caps[Performance.Factor.significant_landed.ordinal()]=50;
-        var scale=new Calibration.Scale(cents,caps);
-        near(Performance.score(r,scale).first(),50); // Recorded zero keeps the factor.
+        double[] references=new double[cents.length];
+        Arrays.fill(references,1);
+        references[Performance.Factor.significant_landed.ordinal()]=20;
+        var scale=new Calibration.Scale(cents,references);
+        near(Performance.score(r,scale).first(),45); // Recorded zero keeps the factor.
         r.second()[3]=Double.NaN; // Missing on either side removes the factor for both.
         var score=Performance.score(r,scale);
-        near(score.first(),100);
-        near(score.second(),24);
+        near(score.first(),90);
+        near(score.second(),100*(1-Math.pow(10,-0.2)));
         var swapped=Performance.score(new Fight.Round(300,r.second(),r.first()),scale);
         near(swapped.first(),score.second());
         near(swapped.second(),score.first());
@@ -53,6 +53,7 @@ public final class EngineTest {
         var earlier=bout("prior","2022-02-02","Lightweight","Decision - Unanimous","W",300,12,4);
         var mixed=bout("mixed","2022-02-03","Lightweight","Decision - Unanimous","W",300,20,4);
         mixed.total().first()[0]=1;
+        mixed.total().first()[6]++; // An additional strike in the non-significant bucket.
         var left=new Calibration(List.of(labelled,earlier,mixed));
         var right=new Calibration(List.of(changed,earlier,mixed));
         var before=left.forFight(labelled);
@@ -65,8 +66,8 @@ public final class EngineTest {
         for (int i: new int[]{1,5,7,9,11,13,15,17,19,21}) earlier.total().second()[i]+=100;
         var extraMisses=new Calibration(List.of(labelled,earlier,mixed)).forFight(sample);
         check(Arrays.equals(left.forFight(sample).cents(),extraMisses.cents())
-            && Arrays.equals(left.forFight(sample).caps(),extraMisses.caps()),
-            "Misses cannot affect historical weights or caps");
+            && Arrays.equals(left.forFight(sample).references(),extraMisses.references()),
+            "Misses cannot affect historical weights or references");
         near(Ratings.change(1500,1500,"W"),16);
         near(Ratings.change(1500,1500,"D"),0);
         near(Ratings.change(1400,1600,"NC"),0);
@@ -88,29 +89,38 @@ public final class EngineTest {
     }
 
     private static void verifyAttempts() {
-        int[] cents={1183,1157,1145,1144,914,887,863,781,634,591,469,232};
-        double[] caps={200,31,77.4,207,1.95,6,622,91,25,28.8,26,1.28};
-        var scale=new Calibration.Scale(cents,caps);
+        int[] cents={3000,1000,2000,1500,1500,1000};
+        double[] references={79,90,4,6,294,3};
+        var scale=new Calibration.Scale(cents,references);
         double[] a=new double[22], b=new double[22];
         var r=new Fight.Round(300,a,b);
         a[9]=15;
         near(Performance.score(r,scale).first(),0);
         near(Performance.score(r,scale).second(),0);
-        a[8]=1;
-        near(Performance.score(r,scale).first(),4.435);
-        a[8]=2;
-        near(Performance.score(r,scale).first(),8.87);
-        a[8]=10;
-        near(Performance.score(r,scale).first(),8.87);
+        double previous=0,delta=Double.POSITIVE_INFINITY;
+        for (int n=1;n<=10;n++) {
+            a[8]=n;
+            double points=Performance.score(r,scale).first();
+            near(points,15*(1-Math.pow(10,-n/6.0)));
+            check(points>previous && points-previous<delta && points<15,"Diminishing takedown credit");
+            delta=points-previous;
+            previous=points;
+        }
+        near(Performance.credit(6,6),0.9);
+        near(Performance.credit(0,6),0);
         a[8]=0;
-        a[18]=1; // One significant strike in the clinch, isolating this input.
-        near(Performance.score(r,scale).first(),6.34*3/25);
-        a[18]=0;
-        a[14]=1;
-        near(Performance.score(r,scale).first(),4.69*3/26);
-        a[14]=0;
-        a[2]=1; // One reversal in five minutes hits the cap.
-        near(Performance.score(r,scale).first(),2.32);
+        a[4]=a[6]=a[10]=a[16]=10;
+        double single=30*Performance.credit(10,79);
+        near(Performance.score(r,scale).first(),single);
+        a[10]=a[16]=0;
+        a[12]=a[20]=10; // Reclassifying strikes changes the breakdown only.
+        near(Performance.score(r,scale).first(),single);
+        a[6]=15;
+        near(Performance.score(r,scale).first(),single+10*Performance.credit(5,90));
+        near(Performance.Factor.other_landed.observation(r,1),5);
+        near(Performance.Factor.other_landed.observation(new Fight.Round(150,a,b),1),10);
+        a[2]=1;
+        near(Performance.score(r,scale).first(),single+10*Performance.credit(5,90)+10*Performance.credit(1,3));
         b[4]=b[5]=b[6]=b[7]=b[10]=b[11]=b[16]=b[17]=8;
         var base=Performance.score(r,scale);
         for (double[] side:List.of(a,b)) {
@@ -121,7 +131,8 @@ public final class EngineTest {
                 check(base.equals(Performance.score(r,scale)),"Missing attempt affected score at column "+i);
             }
         }
-        Arrays.fill(a,1000);
+        Arrays.fill(a,10000);
+        a[6]=20000;
         near(Performance.score(r,scale).first(),100);
     }
 

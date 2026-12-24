@@ -119,6 +119,21 @@ function fight(db, id, version) {
       .prepare('SELECT side,round_no,score FROM scores WHERE fight_id=? ORDER BY round_no,side')
       .all(id);
     f.rounds = db.prepare(projection).all(id);
+    // Older snapshots can still show raw counts without claiming the new scoring rule.
+    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='round_credits'").get()) {
+      const rows = db
+        .prepare(
+          'SELECT round_no,side,factor,points FROM round_credits WHERE fight_id=? ORDER BY round_no,side,factor',
+        )
+        .all(id);
+      for (const round of f.rounds) {
+        round.earned = Object.fromEntries(
+          rows
+            .filter((r) => r.round_no === round.round_no && r.side === round.side)
+            .map((r) => [r.factor, r.points]),
+        );
+      }
+    }
     const evidence = JSON.parse(
       db.prepare('SELECT report FROM card_checks WHERE fight_id=?').get(id)?.report || '{}',
     );
