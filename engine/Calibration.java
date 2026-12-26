@@ -38,10 +38,17 @@ final class Calibration {
     record Scale(int[] cents,double[] references) {}
 
     Calibration(List<Fight> history) {
+        this(history, CUTOFF);
+    }
+
+    // The Apex refits from scratch before each test year. No test labels enter this scale.
+    Scale frozen() { return baseline; }
+
+    Calibration(List<Fight> history, LocalDate before) {
         List<List<Double>> samples=new ArrayList<>();
         for (int i=0;i<N;i++) samples.add(new ArrayList<>());
         for (Fight fight : history) {
-            if (!fight.day().isBefore(CUTOFF)) continue;
+            if (!fight.day().isBefore(before)) continue;
             if (fight.labelled()) update(fight,1,wins,comparisons);
             // Sample only complete five-minute rounds, including earlier rounds of finishes.
             for (Fight.Round round:fight.rounds()) {

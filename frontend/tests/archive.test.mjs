@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import { archive, portrait } from '../lib/archive.mjs';
 import { paint, family, duration } from '../lib/animation.mjs';
@@ -13,6 +14,44 @@ test('Each archive has its own matches, with stable pagination', () => {
     assert.equal(new Set([...first.items, ...second.items].map((x) => x.id)).size, 20);
     assert.equal(get({ id: first.items[0].id }).kind, kind);
   }
+});
+test('Disagreements contain every differing decision once, including winner versus draw', () => {
+  const db = new DatabaseSync('../runtime/serving.sqlite', { readOnly: true });
+  let expected;
+  try {
+    expected = db
+      .prepare(
+        `
+      SELECT f.fight_id id, v.winner_side model,
+             coalesce(max(CASE WHEN p.result='W' THEN p.side END),0) official
+      FROM fights f JOIN participants p USING(fight_id) JOIN verdicts v USING(fight_id)
+      WHERE f.decision=1 GROUP BY f.fight_id
+      HAVING model <> official ORDER BY f.date DESC,f.fight_id`,
+      )
+      .all();
+  } finally {
+    db.close();
+  }
+  const kind = 'disagreement';
+  const ids = [];
+  for (let offset = 0; offset < expected.length; offset += 10) {
+    const page = get({ kind, offset });
+    assert.equal(page.total, expected.length);
+    ids.push(...page.items.map((f) => f.id));
+  }
+  assert.deepEqual(
+    ids,
+    expected.map((f) => f.id),
+  );
+  assert.ok(expected.some((f) => f.model === 0));
+  assert.ok(expected.some((f) => f.official === 0));
+  assert.deepEqual(
+    get({ kind, q: 'OMalley vs Yan', division: 'Bantamweight' }).items.map((f) => f.id),
+    [yan],
+  );
+  assert.equal(get({ kind, q: 'Yan vs OMalley', division: 'Heavyweight' }).total, 0);
+  assert.equal(get({ kind, q: 'cf5e8f98159c3971' }).total, 0);
+  assert.equal(get({ id: yan }).kind, 'decision');
 });
 test('Name search accepts apostrophe variations and either order', () => {
   for (const q of ["Yan vs O'Malley", 'OMalley vs.  Yan', 'Yan VS O’Malley'])

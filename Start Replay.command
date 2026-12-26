@@ -5,10 +5,10 @@ umask 077
 cd "$(dirname "$0")/frontend"
 export NEXT_TELEMETRY_DISABLED=1
 ready() {
-  /usr/bin/curl --noproxy '*' -fsS --max-time 2 "$url" 2>/dev/null | /usr/bin/grep -q '<title>The Fourth Judge · Replay Arcade</title>'
+  /usr/bin/curl --noproxy '*' -fsS --max-time 2 "$url" 2>/dev/null | /usr/bin/grep -q 'href="/apex"'
 }
 # Prefer a running replay preview if the previous build still occupies port 3000.
-for port in 3001 3000; do
+for port in 3006 3005 3004 3003 3002 3001 3000; do
   url="http://127.0.0.1:$port/"
   if ready; then
     /usr/bin/open "$url"
@@ -24,7 +24,7 @@ if [[ ! -x "$NODE" || ! -f node_modules/next/dist/bin/next || ! -s ../runtime/se
   echo "Missing Node, Next.js or the local snapshot. See frontend/README.md."
   exit 1
 fi
-if [[ ! -s .next/BUILD_ID ]]; then
+if [[ ! -s .next/BUILD_ID ]] || [[ -n "$(find app components lib public next.config.mjs package*.json -newer .next/BUILD_ID -print -quit)" ]]; then
   "$NODE" node_modules/next/dist/bin/next build --webpack
 fi
 echo "Opening The Fourth Judge at $url"

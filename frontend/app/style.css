@@ -1,3 +1,4 @@
+/* Tastemaker · 12 Poster Fold · N2 H5 Ft2 · arcade / local arena and laboratory art */
 @font-face {
   font-family: Press;
   src: url(/press.ttf);
@@ -12,10 +13,19 @@
 }
 :root {
   color-scheme: dark;
-  --gold: #ffda46;
-  --muted: #c0bdd9;
-  --line: #3c3858;
-  --night: #100e22;
+  --gold: #ffd65a;
+  --night: #080b16;
+  --surface: #101625;
+  --muted: #b2bbd1;
+  --fg: #f6f7fb;
+  --aqua: #62edd0;
+  --edge: #75829f;
+  --line: #354059;
+  --coral: #ff8689;
+  --azure: #83c4ff;
+  --radius: 2px;
+  --shadow: 0 4px #050611;
+  --bar-height: 64px;
   --mono: ui-monospace, Menlo, Consolas, monospace;
   --buttons: Pixel, system-ui;
 }
@@ -30,8 +40,8 @@ p {
   margin: 0;
 }
 body {
-  background: #050412;
-  color: #fff;
+  background: var(--night);
+  color: var(--fg);
   font:
     16px/1.4 system-ui,
     sans-serif;
@@ -99,22 +109,15 @@ svg {
 }
 .arena:before {
   background: #06051a url(/arena.png) center/100% 100% no-repeat;
-  filter: blur(1.55px) brightness(0.79);
-  transform: scale(1.009);
+  image-rendering: pixelated;
+
   transform-origin: 50% 82%;
   transition:
     filter 0.55s,
     transform 0.65s;
 }
 .arena:after {
-  background: linear-gradient(
-    180deg,
-    #02020c9c,
-    transparent 29%,
-    #06031735 53%,
-    transparent 74%,
-    #04031157
-  );
+  background: linear-gradient(#05071966, transparent 32%, transparent 74%, #06071933 86%, #070914 95%);
 }
 .fight .arena:before {
   filter: brightness(0.82);
@@ -157,69 +160,231 @@ nav > *,
   display: flex;
   align-items: center;
 }
-header {
+
+.mast {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding: 0 clamp(16px, 4vw, 84px);
+  height: var(--bar-height);
+  background: var(--night);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+.shell .mast {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 2;
-  padding: clamp(12px, 3svh, 34px) 3.2vw;
-  justify-content: space-between;
-  gap: 10px;
 }
-nav {
-  gap: clamp(16px, 3vw, 60px);
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
 }
-nav > *,
-.tools button {
-  font: 600 clamp(17px, 1.4vw, 24px) var(--buttons);
-  gap: 0.55em;
-  text-shadow: 2px 2px #07051b;
-  min-height: 36px;
+.brand svg {
+  width: 34px;
+  height: 34px;
 }
-nav svg {
-  color: var(--gold);
-  width: 0.94em;
-  filter: drop-shadow(2px 2px 0 #171225);
+.brand span {
+  font: 600 19px/1 var(--buttons);
+  white-space: nowrap;
 }
-.tools {
-  gap: 18px;
+.mast nav {
+  gap: clamp(20px, 3vw, 52px);
+  height: 100%;
 }
-.tools button {
+.mast nav > *,
+.tools button,
+.tools a {
+  font: 600 14px/1.2 system-ui;
+  gap: 8px;
+  color: var(--muted);
+  white-space: nowrap;
   justify-content: center;
-  min-width: 36px;
+  height: 100%;
+  position: relative;
 }
-.tools .help {
-  font: bold 20px var(--mono);
-  border: 2px solid #c1bdd9;
-  min-width: 28px;
-  min-height: 28px;
+.mast nav svg {
+  font-size: 17px;
 }
-.tools .expand {
-  font-size: 23px;
-}
-nav > *:hover,
-.tools button:hover,
+.mast nav > :is(:hover, [aria-current]),
+.brand:hover,
+.tools :is(button, a):hover,
 .bar button:hover,
 .pager button:enabled:hover {
   color: var(--gold);
 }
+.mast nav [aria-current]:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: currentColor;
+}
+.mast nav .apexLink:is(:hover, [aria-current]) {
+  color: var(--aqua);
+}
+.mast nav > *:focus-visible {
+  outline-offset: -3px;
+}
+.apexLink small {
+  font: 700 11px/1 var(--mono);
+  background: var(--aqua);
+  color: var(--night);
+  padding: 3px 5px;
+  border-radius: var(--radius);
+}
+.tools {
+  justify-self: end;
+  gap: 4px;
+}
+.tools button {
+  width: 40px;
+  height: 40px;
+  font-size: 19px;
+}
+.tools .help {
+  font: 700 18px var(--mono);
+}
+.tools .help:before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+}
+.shortLabel {
+  display: none;
+}
+@media (max-width: 940px) {
+  .brand span {
+    display: none;
+  }
+  .mast {
+    padding: 0 20px;
+  }
+}
+@media (max-width: 740px) {
+  :root {
+    --bar-height: 54px;
+  }
+  .mast {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .brand svg {
+    width: 28px;
+    height: 28px;
+  }
+  .mast nav {
+    gap: 4vw;
+  }
+  .mast nav > * {
+    font-size: clamp(12px, 3.2vw, 14px);
+    gap: 4px;
+  }
+  .tools .expand,
+  .mast nav svg,
+  .longLabel {
+    display: none;
+  }
+  .shortLabel {
+    display: inline;
+  }
+  .tools .help {
+    width: 32px;
+  }
+  .tools .help:before {
+    inset: 9px 5px;
+  }
+  .tools a {
+    font-size: 12px;
+  }
+}
+
 canvas {
   display: block;
   image-rendering: pixelated;
 }
 .splash {
+  height: max(100svh, 610px);
+  position: relative;
+  text-align: center;
+}
+.poster {
   position: absolute;
-  top: 23svh;
+  top: 18%;
   left: 0;
   right: 0;
-  text-align: center;
   display: grid;
   justify-items: center;
+  z-index: 1;
 }
+.home .duel {
+  width: min(68vw, max(350px, 63svh));
+  bottom: 12%;
+}
+.reel {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 2vw, 32px);
+  min-height: 11%;
+  background: #080b16eb;
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.reel small {
+  display: block;
+  font: 700 11px/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+.reel strong {
+  display: block;
+  font-size: clamp(15px, 1.4vw, 21px);
+  line-height: 1.25;
+  text-wrap: balance;
+  margin-top: 4px;
+}
+.reel a {
+  width: min(470px, 70vw);
+}
+.reel i {
+  font: 600 0.83em var(--mono);
+  color: var(--muted);
+  margin: 0 0.3em;
+}
+.reel button {
+  display: grid;
+  place-content: center;
+  color: var(--fg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+.reel button:hover,
+.reel a:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
 .the {
   justify-content: center;
   gap: 0.57em;
   font:
-    clamp(15px, min(2.8vw, 5svh), 52px) Press,
+    clamp(15px, min(2vw, 3.6svh), 52px) Press,
     monospace;
   text-shadow:
     0 0.1em #b5b1d7,
@@ -242,13 +407,13 @@ canvas {
   color: #388aff;
 }
 .splash canvas {
-  width: min(79vw, 139svh, 1470px);
+  width: min(68vw, 103svh, 1392px);
   height: auto;
   margin: 1.25svh auto 0;
   filter: drop-shadow(0 0.5vw 0 #04031288);
 }
 .splash p {
-  font: 500 clamp(15px, min(2.25vw, 4.1svh), 44px) / 1.35 var(--buttons);
+  font: 600 clamp(15px, min(1.52vw, 2.6svh), 26px) / 1.35 system-ui;
   text-shadow:
     2px 3px #07051e,
     0 0 10px #090220;
@@ -267,12 +432,14 @@ canvas {
   box-shadow:
     inset 0 4px #fff195,
     inset 0 -5px #dc8618,
-    0 4px #080516;
+    var(--shadow);
   position: relative;
 }
-.gold:hover {
-  background: #ffed79;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .gold:hover {
+    background: #ffed79;
+    transform: translateY(-2px);
+  }
 }
 .gold:active,
 .dark:active {
@@ -282,13 +449,34 @@ canvas {
   width: 0.8em;
 }
 .start {
-  margin: 6.4svh 12px 0;
-  padding: 1.04em 1.52em;
+  margin-top: clamp(20px, 4svh, 48px);
+  font-size: clamp(17px, 2.55svh, 26px);
+  text-transform: uppercase;
+  padding: 0.95em 1.65em;
+  clip-path: polygon(
+    0 8px,
+    8px 8px,
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
 }
+.start:focus-visible {
+  outline: 3px solid var(--night);
+  outline-offset: -9px;
+}
+
 .stage {
   position: relative;
   height: max(100svh, 630px);
-  padding-top: max(10.5svh, 70px);
+  padding-top: max(10.5svh, 80px);
 }
 .event {
   justify-content: center;
@@ -498,19 +686,19 @@ td:not(:first-child),
   text-transform: uppercase;
 }
 .dark {
-  background: #151128;
+  background: var(--surface);
   color: #fff;
   box-shadow:
-    inset 0 0 0 2px #746d91,
-    0 4px #080516;
+    inset 0 0 0 2px var(--edge),
+    var(--shadow);
   min-width: 10em;
   font-size: clamp(16px, 1.35vw, 21px);
 }
 .dark:hover {
-  background: #302654;
+  background: var(--surface);
   box-shadow:
-    inset 0 0 0 2px #ffdf51,
-    0 4px #080516;
+    inset 0 0 0 2px var(--gold),
+    var(--shadow);
 }
 .loading {
   top: 50%;
@@ -524,14 +712,13 @@ body:has(dialog[open]) {
 dialog {
   padding: 0;
   background: var(--night);
-  border: 2px solid #756d9a;
-  width: min(710px, 96vw);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  width: min(820px, 96vw);
   max-width: none;
   color: #fff;
   max-height: 91svh;
-  box-shadow:
-    0 0 0 5px #070412,
-    0 20px 90px #020210;
+  box-shadow: var(--shadow);
   overscroll-behavior: contain;
 }
 dialog::backdrop {
@@ -542,7 +729,7 @@ dialog::backdrop {
   justify-content: space-between;
   position: sticky;
   top: 0;
-  background: #1b1732;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   padding: 12px 24px;
   z-index: 1;
@@ -562,15 +749,26 @@ dialog::backdrop {
 .tabs,
 .rounds {
   gap: 4px;
-  background: #08061a;
+  background: var(--surface);
   padding: 4px;
+}
+/* Let the archive use four columns on desktop and two rows on phones. */
+@media (max-width: 630px) {
+  .tabs:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tabs:has(button:nth-child(4)) button {
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
 }
 .tabs button,
 .rounds button {
   flex: 1;
   font-weight: 700;
   padding: 11px 4px;
-  color: #ccc9e5;
+  color: var(--muted);
 }
 [aria-pressed='true'] {
   background: var(--gold) !important;
@@ -581,7 +779,7 @@ dialog::backdrop {
 .item:hover,
 .boards button:hover,
 summary:hover {
-  background: #2c2549;
+  background: #1d2941;
 }
 .filters {
   gap: 10px;
@@ -589,8 +787,8 @@ summary:hover {
 }
 input,
 select {
-  background: #1e1a33;
-  border: 1px solid #584e7d;
+  background: var(--surface);
+  border: 1px solid var(--edge);
   min-width: 0;
   padding: 12px;
   font-size: 16px;
@@ -599,12 +797,12 @@ input {
   flex: 1;
 }
 input::placeholder {
-  color: #bbb7d2;
+  color: var(--muted);
 }
 .clear,
 .source,
 summary {
-  color: #8bdcff;
+  color: var(--azure);
   font-weight: 600;
   display: inline-block;
   margin: 12px 14px 0 0;
@@ -634,6 +832,55 @@ summary {
   padding: 11px 6px;
   text-align: left;
   gap: 14px;
+}
+.item time {
+  font: 13px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.item > span {
+  flex: 1;
+}
+.item .mobileDate {
+  display: none;
+}
+.redName:before,
+.blueName:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 2px 0;
+  background: var(--coral);
+}
+.blueName:before {
+  background: var(--azure);
+}
+@media (max-width: 640px) {
+  .item time {
+    display: none;
+  }
+  .item .mobileDate {
+    display: inline;
+  }
+  .item b {
+    display: grid;
+    gap: 2px;
+  }
+  .item i {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .item b span {
+    overflow-wrap: anywhere;
+  }
+  .item small {
+    margin-top: 6px;
+    line-height: 1.55;
+  }
 }
 .item small,
 .summaries small {
@@ -676,8 +923,8 @@ summary {
 }
 .summaries div {
   padding: 9px 12px;
-  background: #221e39;
-  border-left: 3px solid #9185c3;
+  background: var(--surface);
+  border-left: 3px solid var(--edge);
 }
 .summaries div + div {
   border-color: var(--gold);
@@ -741,13 +988,19 @@ th {
 }
 .boards section {
   padding: 12px 14px 16px;
-  background: #110e23f5;
-  border: 1px solid #51496d;
-  border-top: 3px solid #9671fd;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--edge);
+}
+.boards button:first-of-type :is(small, b) {
+  color: var(--gold);
+}
+.boards button:first-of-type {
+  font-weight: 700;
 }
 .boards h2 {
-  font: 700 23px var(--buttons);
-  color: var(--gold);
+  font: 700 21px var(--buttons);
+  color: var(--fg);
   margin: 3px 0 9px;
 }
 .boards button {
@@ -768,19 +1021,31 @@ th {
   .arena:before {
     background-image: url(/arena-mobile.png);
   }
-  .splash {
-    top: 27svh;
+  .poster {
+    top: 23%;
   }
   .splash canvas {
-    width: 96vw;
+    width: 94vw;
   }
   .splash p {
-    font-size: clamp(14px, 4.1vw, 25px);
+    font-size: clamp(13px, 3.7vw, 20px);
   }
   .start {
-    font-size: clamp(14px, 3.5vw, 22px);
-    max-width: 91vw;
-    padding: 1.15em;
+    margin-top: 3.5svh;
+  }
+  .home .duel {
+    width: 99vw;
+    bottom: 15%;
+  }
+  .reel {
+    min-height: 13%;
+  }
+  .reel small {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .reel strong {
+    font-size: 14px;
   }
   .duel {
     width: 98vw;
@@ -788,34 +1053,8 @@ th {
   }
 }
 @media (max-width: 740px) {
-  header {
-    padding: 12px 3vw;
-    gap: 4px;
-  }
-  nav {
-    gap: 3vw;
-  }
-  nav > *,
-  .tools button {
-    font-size: clamp(13px, 3.65vw, 18px);
-    gap: 0.32em;
-  }
-  .tools {
-    gap: 8px;
-  }
-  .tools .expand {
-    display: none;
-  }
-  .tools .help {
-    min-height: 24px;
-    min-width: 24px;
-    font-size: 16px;
-  }
-  .fight nav svg {
-    display: none;
-  }
   .stage {
-    padding-top: 58px;
+    padding-top: 66px;
     height: max(100svh, 720px);
   }
   .event {
@@ -932,16 +1171,7 @@ th {
     font-size: 12px;
   }
 }
-@media (max-height: 500px) and (orientation: landscape) {
-  .splash {
-    top: 22svh;
-  }
-  .start {
-    margin-top: 3svh;
-    padding: 0.75em 1.35em;
-    font-size: 15px;
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

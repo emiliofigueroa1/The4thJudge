@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { agreement, divisions, kinds, result, tally, technique } from '../lib/ui';
+import DeepDive from './DeepDive';
+import { divisions, kinds } from '../lib/ui';
 export function useData(query, delay = 0) {
   const [state, update] = useState({});
   useEffect(() => {
@@ -25,7 +26,7 @@ export function useData(query, delay = 0) {
   }, [query, delay]);
   return state.query === query ? state : {};
 }
-export function Modal({ title, close, children }) {
+export function Modal({ title, close, children, wide }) {
   const ref = useRef();
   useEffect(() => {
     const d = ref.current;
@@ -35,6 +36,7 @@ export function Modal({ title, close, children }) {
   }, []);
   return (
     <dialog
+      className={wide ? 'insights' : undefined}
       ref={ref}
       aria-labelledby="panelTitle"
       onCancel={close}
@@ -84,6 +86,11 @@ export function Archive({ filter, setFilter, select }) {
   return (
     <>
       <Tabs labels={kinds} active={kind} onChange={(kind) => change({ kind })} />
+      {kind === 'disagreement' && (
+        <p className="note">
+          The model and the official decision picked different winners, or only one called a draw.
+        </p>
+      )}
       <div className="filters">
         <input
           type="search"
@@ -132,12 +139,15 @@ export function Archive({ filter, setFilter, select }) {
           )}
           {data.items.map((f) => (
             <button key={f.id} className="item" onClick={() => select(f.id)}>
+              <time dateTime={f.date}>{f.date}</time>
               <span>
                 <b>
-                  {f.red} <i>vs</i> {f.blue}
+                  <span className="redName">{f.red}</span> <i>vs</i>{' '}
+                  <span className="blueName">{f.blue}</span>
                 </b>
                 <small>
-                  {f.date} · {f.event} · {f.division}
+                  <span className="mobileDate">{f.date} · </span>
+                  {f.event} · {f.division}
                 </small>
               </span>
               <strong>›</strong>
@@ -163,91 +173,13 @@ function Table({ heads, rows, mark = false }) {
           <tr key={j}>
             {row.map((v, i) => (
               <td key={i} className={i && mark && Number(v) > Number(row[3 - i]) ? 'better' : ''}>
-                {v ?? '—'}
+                {v ?? '‒'}
               </td>
             ))}
           </tr>
         ))}
       </tbody>
     </table>
-  );
-}
-const categories = {
-  significant_landed: 'Significant strikes',
-  other_landed: 'Other strikes',
-  knockdowns: 'Knockdowns',
-  takedowns_landed: 'Takedowns landed',
-  control_seconds: 'Control (s)',
-  reversals: 'Reversals',
-};
-const targets = { head_landed: 'Head', body_landed: 'Body', leg_landed: 'Legs' };
-const positions = { distance_landed: 'Distance', clinch_landed: 'Clinch', ground_landed: 'Ground' };
-
-function RoundStats({ fight: f }) {
-  const [number, setNumber] = useState(1);
-  const pair = [1, 2].map((side) => f.rounds.find((r) => r.round_no === number && r.side === side));
-  const names = f.sides.map((s) => s.name);
-  const scored = pair.every((r) => r?.earned);
-  const raw = (fields) =>
-    Object.entries(fields).map(([key, label]) => [label, ...pair.map((r) => r?.[key])]);
-  const rows = Object.entries(categories).map(([key, label]) => [
-    label,
-    ...pair.map((r, i) => {
-      const value =
-        key === 'other_landed'
-          ? r?.total_landed == null || r.significant_landed == null
-            ? null
-            : r.total_landed - r.significant_landed
-          : r?.[key];
-      const points = r?.earned?.[key];
-      return (
-        <span key={i}>
-          {value ?? '—'}
-          {scored && (
-            <small className="earned">{points == null ? 'Excluded' : points.toFixed(2) + ' pts'}</small>
-          )}
-        </span>
-      );
-    }),
-  ]);
-  if (scored)
-    rows.push([
-      'Round score',
-      ...[1, 2].map((side) =>
-        f.scores.find((r) => r.round_no === number && r.side === side)?.score?.toFixed(2),
-      ),
-    ]);
-  return (
-    <>
-      <div className="rounds">
-        {Array.from({ length: f.end_round }, (_, i) => (
-          <button key={i} onClick={() => setNumber(i + 1)} aria-pressed={number === i + 1}>
-            R{i + 1}
-          </button>
-        ))}
-      </div>
-      {scored && (
-        <p className="note">
-          Gold shows points earned. Each additional action earns a little less. Totals use unrounded
-          points.
-        </p>
-      )}
-      <Table heads={['Recorded', ...names]} rows={rows} />
-      <p className="note">
-        Other strikes = total strikes minus significant strikes. A dash means the measurement is missing.
-      </p>
-      <h3 className="strike-title">Strike breakdown</h3>
-      <Table
-        heads={['Landed', ...names]}
-        rows={raw({ total_landed: 'Total strikes', significant_landed: 'Significant strikes' })}
-      />
-      <p className="note">
-        Target and position describe the same significant strikes.
-        {scored ? ' Each landed strike earns credit once.' : ''}
-      </p>
-      <Table heads={['By target', ...names]} rows={raw(targets)} />
-      <Table heads={['By position', ...names]} rows={raw(positions)} />
-    </>
   );
 }
 function Judges({ fight: f, names }) {
@@ -294,87 +226,11 @@ function Judges({ fight: f, names }) {
     </>
   );
 }
-export function Details({ fight: f }) {
-  const [active, setActive] = useState(f.decision ? 'model' : 'finish'),
-    names = f.sides.map((s) => s.name);
-  const rounds = Array.from({ length: f.end_round }, (_, i) => [
-    'R' + (i + 1),
-    ...[1, 2].map((side) =>
-      f.scores?.find((r) => r.side === side && r.round_no === i + 1)?.score?.toFixed(2),
-    ),
-  ]);
+export function Details({ fight }) {
   return (
-    <>
-      <div className="desc">
-        <h3>{names.join(' vs ')}</h3>
-        <p>
-          {f.event} · {f.date}
-        </p>
-        <p>
-          {f.division} · {f.method} · R{f.end_round} {f.end_time}
-        </p>
-        {f.referee && <p>Referee · {f.referee}</p>}
-      </div>
-      <div className="summaries">
-        <div>
-          <small>Official result</small>
-          <strong>{result(f)}</strong>
-        </div>
-        {f.decision ? (
-          <div>
-            <small>Model · {tally(f.verdict)}</small>
-            <strong>{result(f, true)}</strong>
-          </div>
-        ) : (
-          <div>
-            <small>Recorded finish</small>
-            <strong>{technique(f)}</strong>
-          </div>
-        )}
-      </div>
-      <Tabs
-        active={active}
-        labels={
-          f.decision
-            ? { model: 'Model', judges: 'Judges', stats: 'Round stats' }
-            : { finish: 'Finish', stats: 'Round stats' }
-        }
-        onChange={setActive}
-      />
-      {active === 'model' && (
-        <>
-          <p className={agreement(f) ? 'agree' : 'disagree'}>
-            {agreement(f) ? 'Agrees' : 'Disagrees'} with official decision
-          </p>
-          <Table heads={['Round', ...names]} rows={rounds} mark />
-          <p className="note">
-            Each fighter earns up to 100 points per round. The higher unrounded score wins that round.{' '}
-            {f.rounds[0]?.earned && 'Open Round stats to see each category’s points.'}
-          </p>
-        </>
-      )}
-      {active === 'judges' && <Judges fight={f} names={names} />}
-      {active === 'stats' && <RoundStats fight={f} />}
-      {active === 'finish' && (
-        <>
-          <p className="note">
-            {result(f)} won by {f.method} at {f.end_time} of round {f.end_round}.{' '}
-            {f.technique
-              ? 'Recorded detail · ' + f.technique + '.'
-              : 'The source lists no further technique.'}
-          </p>
-          <p className="note">
-            The replay uses the official result. The judging model only scores decisions.
-          </p>
-        </>
-      )}
-      <p className="note">
-        {f.sides
-          .map((s) => s.name + ' ' + [s.w, s.l, s.d].join('–') + (s.nc ? ' (' + s.nc + ' NC)' : ''))
-          .join('  /  ')}{' '}
-        · UFC archive records through this event date.
-      </p>
-    </>
+    <DeepDive fight={fight}>
+      {!!fight.decision && <Judges fight={fight} names={fight.sides.map((s) => s.name)} />}
+    </DeepDive>
   );
 }
 export function Rankings({ year, setYear, division, setDivision, onSelect }) {
@@ -436,21 +292,24 @@ export function Guide() {
     <div className="desc">
       <h3>Pick a fight</h3>
       <p>
-        Choose Decisions, Knockouts or Submissions in Fight archive. Search for one fighter or type two
-        names with “vs” between them.
+        Use the left and right arrows to switch featured replays, then press Enter. For more bouts, open
+        Fight archive and choose Decisions, Knockouts, Submissions or Disagreements. Search for one
+        fighter or type two names with “vs” between them.
       </p>
       <h3>Press Go</h3>
       <p>
-        The red fox and blue wolf are fictional corner mascots. Their scuffle illustrates which corner
-        won. The moves are symbolic.
+        The red and blue fighters are original arcade characters. Their moves illustrate the outcome of
+        each corner.
       </p>
       <p>
         On decisions, the model’s winning corner celebrates. Check the banner for agreement with the
-        official decision. Draws keep both mascots standing. Finishes use the recorded winner and method.
+        official decision. Draws keep both characters standing. Finishes use the recorded winner and
+        method.
       </p>
       <h3>Fight details</h3>
       <p>
-        Open the bottom panel for results, stats and available judge sheets. Use Replay to run it again
+        Select Deep Dive after the result or Fight details before the replay. Select a round to explore
+        scoring, strikes and grappling. Judges opens the available scorecards. Use Replay to run it again
         or Escape to go back.
       </p>
       <h3>Rankings</h3>

@@ -93,3 +93,7 @@ These are historical agreement rates. Judges supplied the training outcomes, and
 ## Verification
 
 Run `./verify.command` from the private repository. The tests recompute reference weights from the landed SQL totals, check the 45% threshold and 16-factor ceiling, and change attempted counts while holding completions fixed. A second replay blanks all ten attempt columns in a temporary copy of the Java input. It checks the same weights, verdicts, round and fight scores, career performance and Elo. Separately, SQL tests compare the shared measurements in the two archives, including missing observations. See `runtime/report.json` for the active build ID and `runtime/builds/<build_id>/private/weights.tsv` for the precise calibration. Keep these files private.
+
+## Retrospective interactions
+
+Read [the comparison and sensitivity methods](INTERACTIONS.md) and [the historical checks](INTERACTION_RESULTS.md). These analyses leave the score untouched.

@@ -12,7 +12,12 @@ export const divisions = [
   "Women's Bantamweight",
   "Women's Featherweight",
 ];
-export const kinds = { decision: 'Decisions', knockout: 'Knockouts', submission: 'Submissions' };
+export const kinds = {
+  decision: 'Decisions',
+  knockout: 'Knockouts',
+  submission: 'Submissions',
+  disagreement: 'Disagreements',
+};
 export const defaults = {
   decision: '5c3c4bcc6c746ca0',
   knockout: 'cf5e8f98159c3971',

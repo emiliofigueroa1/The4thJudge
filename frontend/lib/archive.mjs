@@ -19,12 +19,24 @@ const filter = {
 };
 function list(db, params) {
   const kind = params.get('kind') || 'decision';
-  if (!Object.hasOwn(filter, kind)) return null;
+  // A disagreement is a filtered decision. Keep its replay and scorecard type unchanged.
+  const disagreements = kind === 'disagreement';
+  if (!disagreements && !Object.hasOwn(filter, kind)) return null;
   const query = (params.get('q') || '').trim().slice(0, 90).replace(/['’]/g, '').replace(/\s+/g, ' ');
   const division = params.get('division')?.slice(0, 48);
   const offset = Math.max(0, Math.min(50000, parseInt(params.get('offset')) || 0));
-  const clauses = [filter[kind]],
+  const clauses = [disagreements ? filter.decision : filter[kind]],
     args = [];
+  if (disagreements) {
+    // Match the replay banner, including winner versus draw in either direction.
+    // Filter before counting and pagination so search and page totals remain correct.
+    clauses.push(`EXISTS (
+      SELECT 1 FROM verdicts v WHERE v.fight_id=f.fight_id
+      AND v.winner_side <> CASE
+        WHEN a.result='W' THEN 1 WHEN b.result='W' THEN 2
+        WHEN a.result='D' AND b.result='D' THEN 0 END
+    )`);
+  }
   if (division) {
     clauses.push('f.division=?');
     args.push(division);
@@ -68,6 +80,10 @@ function mediaFor(id, media) {
   return { country: m.country || null, code: m.code || null, photo };
 }
 const metrics = [
+  'submission_attempts',
+  ...['significant', 'total', 'takedowns', 'head', 'body', 'leg', 'distance', 'clinch', 'ground'].map(
+    (key) => key + '_attempted',
+  ),
   'significant_landed',
   'total_landed',
   'knockdowns',
@@ -182,6 +198,32 @@ function fight(db, id, version) {
           .replace(/^to(?=[A-Z])/, '')
           .replace(/([a-z])([A-Z])/g, '$1 · $2') || null;
     }
+  }
+  // Older archives can still be replayed without the interaction analysis.
+  const ready =
+    db
+      .prepare(
+        "SELECT count(*) n FROM sqlite_master WHERE type='table' AND name IN ('round_context','round_response','round_leverage')",
+      )
+      .get().n === 3;
+  if (ready) {
+    f.analysis = {
+      context: db
+        .prepare(
+          'SELECT round_no,side,n,produced,faced,volume,conversion FROM round_context WHERE fight_id=? ORDER BY round_no,side',
+        )
+        .all(id),
+      response: db
+        .prepare(
+          'SELECT round_no,side,exposure,threshold,observed,starting,following,n,mean_change,min_change,max_change FROM round_response WHERE fight_id=? ORDER BY round_no,side,exposure',
+        )
+        .all(id),
+      leverage: db
+        .prepare(
+          'SELECT round_no,side,factor,units,last_point,round_change,fight_change FROM round_leverage WHERE fight_id=? ORDER BY round_no,side,factor',
+        )
+        .all(id),
+    };
   }
   return f;
 }

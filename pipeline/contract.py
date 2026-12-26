@@ -20,6 +20,9 @@ TABLES={
 JAVA=['fight_id','date','division','method','round_no','seconds','side','fighter_id','result']+METRICS
 OUTPUTS={'scores':'fight_id TEXT,round_no INTEGER,side INTEGER,fighter_id TEXT,score REAL,PRIMARY KEY(fight_id,round_no,side)',
     'round_credits':'fight_id TEXT,round_no INTEGER,side INTEGER,factor TEXT,points REAL NOT NULL CHECK(points BETWEEN 0 AND 100),PRIMARY KEY(fight_id,round_no,side,factor)',
+    'round_context':'fight_id TEXT,round_no INTEGER,side INTEGER,n INTEGER NOT NULL,produced REAL,faced REAL,volume REAL,conversion REAL,PRIMARY KEY(fight_id,round_no,side)',
+    'round_response':'fight_id TEXT,round_no INTEGER,side INTEGER,exposure TEXT,threshold INTEGER,observed INTEGER,starting INTEGER,following INTEGER,n INTEGER,mean_change REAL,min_change REAL,max_change REAL,PRIMARY KEY(fight_id,round_no,side,exposure)',
+    'round_leverage':'fight_id TEXT,round_no INTEGER,side INTEGER,factor TEXT,units INTEGER,last_point REAL,round_change INTEGER,fight_change INTEGER,PRIMARY KEY(fight_id,round_no,side,factor)',
     'verdicts':'fight_id TEXT PRIMARY KEY,rounds_a INTEGER,rounds_b INTEGER,ties INTEGER,winner_side INTEGER',
     'ratings':'fighter_id TEXT,division TEXT,rating REAL,bouts INTEGER,provisional INTEGER,rank INTEGER,PRIMARY KEY(fighter_id,division)',
     'history':'fight_id TEXT,fighter_id TEXT,division TEXT,before REAL,after REAL,PRIMARY KEY(fight_id,fighter_id,division)',

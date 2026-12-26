@@ -5,7 +5,7 @@ import argparse, csv, fcntl, hashlib, json, os, re, shutil, sqlite3, subprocess,
 from .contract import ROOT, RUN, SOURCE, OUTPUTS, JAVA, METRICS, columns, ensure
 from .prepare import prepare, connect_staged, snapshot
 from .credentials import initialize
-from . import stat_archives
+from . import stat_archives, apex
 
 def project(db,path):
     # Offline mirror of the two portable dbt models. Only resolve simple, local model names.
@@ -77,6 +77,13 @@ def publish(db,folder,identifier):
         'Missing round score':'SELECT 1 FROM rounds r LEFT JOIN scores s USING(fight_id,side,round_no) WHERE s.score IS NULL',
         'Round points do not reconcile':'''SELECT 1 FROM scores s LEFT JOIN round_credits c USING(fight_id,round_no,side)
             GROUP BY s.fight_id,s.round_no,s.side HAVING count(c.points)=0 OR abs(sum(c.points)-s.score)>1e-8''',
+        'Inconsistent strike decomposition':'''SELECT 1 FROM round_context c JOIN stg_rounds r USING(fight_id,round_no,side)
+            WHERE abs(c.volume+c.conversion+c.produced-r.significant_landed)>1e-8 OR (n<3 AND produced IS NOT NULL)''',
+        'Invalid response comparison':'''SELECT 1 FROM round_response WHERE observed<threshold OR
+            (n<3)<>(mean_change IS NULL) OR mean_change NOT BETWEEN min_change AND max_change''',
+        'Invalid scoring threshold':'''SELECT 1 FROM round_leverage WHERE units<1 OR last_point < -1e-9
+            OR round_change NOT BETWEEN 1 AND units OR fight_change NOT BETWEEN 1 AND units
+            OR (fight_change IS NOT NULL AND (round_change IS NULL OR fight_change<round_change))''',
         'Invalid score':'SELECT 1 FROM scores WHERE typeof(score) NOT IN ("integer","real") OR score NOT BETWEEN 0 AND 100',
         'Unqualified ranking':'SELECT 1 FROM ratings WHERE (provisional=1 OR bouts<3) AND rank IS NOT NULL',
         'Elo omissions':"SELECT 1 FROM participants p LEFT JOIN history h ON h.fight_id=p.fight_id AND h.fighter_id=p.fighter_id AND h.division='ALL' WHERE h.before IS NULL"}
@@ -115,6 +122,7 @@ def build(source=None,warehouse_input=None):
             engine(work,timer)
             model=hashlib.sha256(release.encode())
             model.update(Path(stat_archives.__file__).read_bytes())
+            model.update(Path(apex.__file__).read_bytes())
             for row in db.execute('SELECT fight_id,side,fighter FROM s2.bout_sides ORDER BY 1,2'):
                 model.update(json.dumps(row).encode())
             for row in db.execute('SELECT fight_id,report FROM s1.card_checks ORDER BY 1'):
@@ -123,6 +131,7 @@ def build(source=None,warehouse_input=None):
                 model.update(f.read_bytes())
             build_id=model.hexdigest()
             with timer('Publish checks'):counts=publish(db,work/'private',build_id)
+            with timer('Apex laboratory'):apex.generate(db,work,build_id,java_bin('java'))
         from .evidence_report import write_report
         evidence=write_report(work)
         report=dict(release_id=release,build_id=build_id,counts=counts,archives=archives,seconds=timings,evidence=evidence)
@@ -138,6 +147,7 @@ def build(source=None,warehouse_input=None):
             for name in ['input.tsv','data/rounds.sqlite','data/landed.sqlite',
                          *('private/'+p.name for p in (work/'private').glob('*.tsv'))]:
                 ensure((out/name).read_bytes()==(work/name).read_bytes(),'Non-deterministic replay '+name)
+            os.replace(work/'apex.sqlite',out/'apex.sqlite')
             candidate=work/'serving.sqlite'
             os.replace(candidate,out/'serving.sqlite')
         # Both archives switch together. Long-running readers can finish on the old build.

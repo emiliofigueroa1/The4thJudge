@@ -5,46 +5,53 @@ import { family, paint, duration } from '../lib/animation.mjs';
 import { flag, result, agreement, tally, technique, defaults, eventLabel, go } from '../lib/ui';
 import { Archive, Details, Rankings, Modal, Guide, useData } from './Panels';
 
-export function Icon({ name }) {
-  const paths = {
-    back: 'M7 3h3v3H7v2h12v4H7v2h3v3H7v-2H5v-2H3v-2H1V9h2V7h2V5h2z',
-    archive: 'M1 2h18v6h-1v10H2V8H1zm2 2v2h14V4zm1 4v8h12V8zm3 2h6v2H7z',
-    trophy:
-      'M5 1h10v2h5v5h-2v2h-3v1h-2v2h-2v3h4v2H5v-2h4v-3H7v-2H5v-1H2V8H0V3h5zm0 4H2v2h1v1h2zm10 0v3h2V7h1V5zM7 3v5h2V3z',
-    play: 'M3 1h4v2h3v2h3v2h3v2h3v2h-3v2h-3v2h-3v2H7v2H3z',
-    detail: 'M2 1h16v18H2zm2 2v14h12V3zM6 6h8v2H6zm0 4h8v2H6zm0 4h5v1H6z',
-    expand: 'M1 1h7v2H3v5H1zM12 1h7v7h-2V3h-5zM1 12h2v5h5v2H1zM17 12h2v7h-7v-2h5z',
-    close:
-      'M2 2h3v2h2v2h2v2h2V6h2V4h2V2h3v3h-2v2h-2v2h-2v2h2v2h2v2h2v3h-3v-2h-2v-2h-2v-2H9v2H7v2H5v2H2v-3h2v-2h2V11h2V9H6V7H4V5H2z',
-  };
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path fill="currentColor" fillRule="evenodd" d={paths[name]} />
-    </svg>
-  );
-}
-function Title() {
+import { Icon, Masthead } from './Masthead';
+const reels = Object.values(defaults);
+const idle = { decision: true, kind: 'decision', division: '', verdict: { winner_side: 0 } };
+function Title({ index, step }) {
+  const id = reels[index];
+  const { data: f, error } = useData('id=' + id);
   const ref = useRef(null);
   useEffect(() => {
     wordmark(ref.current);
   }, []);
   return (
     <section className="splash">
-      <h1 aria-label="The Fourth Judge">
-        <span className="the">
-          <i />
-          THE
-          <i />
-        </span>
-        <canvas ref={ref} width="116" height="16">
-          Fourth Judge
-        </canvas>
-      </h1>
-      <p>Predicting the most unpredictable sport</p>
-      <a className="gold start" href={'#fight/' + defaults.decision}>
-        <Icon name="play" />
-        Click to explore a world of UFC imagination
-      </a>
+      <div className="poster">
+        <h1 aria-label="The Fourth Judge">
+          <span className="the">
+            <i />
+            THE
+            <i />
+          </span>
+          <canvas ref={ref} width="116" height="16">
+            Fourth Judge
+          </canvas>
+        </h1>
+        <p>Predicting the most unpredictable sport</p>
+        <a className="gold start" href={'#fight/' + id}>
+          <Icon name="play" /> Enter arena
+        </a>
+      </div>
+      <Duel fight={idle} phase="ready" />
+      <div className="reel" role="group" aria-label="Featured replays">
+        <button aria-label="Previous replay" onClick={() => step(-1)}>
+          <Icon name="back" />
+        </button>
+        <a href={'#fight/' + id} aria-live="polite" aria-atomic="true">
+          <small>Featured replay {f && <> · {eventLabel(f)}</>}</small>
+          {f ? (
+            <strong>
+              {f.sides[0].name} <i>vs</i> {f.sides[1].name}
+            </strong>
+          ) : (
+            <strong>{error || 'Loading replay…'}</strong>
+          )}
+        </a>
+        <button aria-label="Next replay" onClick={() => step(1)}>
+          <Icon name="forward" />
+        </button>
+      </div>
     </section>
   );
 }
@@ -116,7 +123,7 @@ function Duel({ fight, phase, done }) {
       width="184"
       height="88"
       ref={ref}
-      aria-label="Red fox and blue wolf corner mascots"
+      aria-label="Two fictional arcade fighters in red and blue"
       role="img"
     />
   );
@@ -125,7 +132,9 @@ function Outcome({ fight: f }) {
   const same = f.decision && agreement(f);
   return (
     <div className="outcome" role="status">
-      <div className="label">{f.decision ? 'Model verdict' : 'Official result'}</div>
+      <div className="label">
+        {f.decision ? (f.verdict.winner_side ? 'Model winner' : 'Model verdict') : 'Official winner'}
+      </div>
       <h2>
         {result(f, !!f.decision)}
         {f.decision ? ' · ' + tally(f.verdict) : ' wins'}
@@ -201,19 +210,36 @@ function Stage({ id, open }) {
           <Icon name="archive" />
           Archive
         </button>
-        <button className="gold run" onClick={() => setPhase(running ? 'done' : 'running')}>
-          {!running && <Icon name="play" />}
-          {running ? 'Skip' : phase === 'done' ? 'Replay' : 'Go'}
-        </button>
-        <button className="dark" onClick={() => open('details', f)}>
-          <Icon name="detail" />
-          Fight details
-        </button>
+        {phase === 'done' ? (
+          <>
+            <button className="gold run diveButton" onClick={() => open('details', f)}>
+              Deep Dive <Icon name="forward" />
+            </button>
+            <button className="dark" onClick={() => setPhase('running')}>
+              <Icon name="play" /> Replay
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="gold run" onClick={() => setPhase(running ? 'done' : 'running')}>
+              {!running && <Icon name="play" />}
+              {running ? 'Skip' : 'Go'}
+            </button>
+            <button className="dark" onClick={() => open('details', f)}>
+              <Icon name="detail" />
+              Fight details
+            </button>
+          </>
+        )}
       </div>
     </section>
   );
 }
 export default function Arcade() {
+  const [index, setIndex] = useState(0);
+  function step(delta) {
+    setIndex((n) => (n + delta + reels.length) % reels.length);
+  }
   const [route, setRoute] = useState('home'),
     [panel, setPanel] = useState(null),
     [full, setFull] = useState(false);
@@ -229,7 +255,9 @@ export default function Arcade() {
     function sync() {
       const old = new URLSearchParams(location.search).get('fight');
       const hash = location.hash.slice(1) || (old ? 'fight/' + old : 'home');
-      setPanel(null);
+      const disagreements = hash === 'disagreements';
+      if (disagreements) setFilter({ kind: 'disagreement', q: '', division: '', offset: 0 });
+      setPanel(disagreements || hash === 'archive' ? { type: 'archive' } : null);
       setRoute(hash === 'elo' || hash.startsWith('fight/') ? hash : 'home');
       window.scrollTo(0, 0);
     }
@@ -240,58 +268,41 @@ export default function Arcade() {
   }, []);
   useEffect(() => {
     function keys(e) {
-      if (panel || document.fullscreenElement || e.defaultPrevented) return;
-      if (e.key === 'Escape') go('home');
-      if (e.key === 'Enter' && e.target === document.body && home) go('fight/' + defaults.decision);
+      if (panel || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === 'Escape' && !document.fullscreenElement) go('home');
+      if (!home || e.target !== document.body) return;
+      if (e.key === 'Enter') go('fight/' + reels[index]);
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
     }
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [panel, home]);
+  }, [panel, home, index]);
   return (
     <div className={'shell ' + (home ? 'home' : elo ? 'elo' : 'fight')}>
       <div className="arena" aria-hidden="true" />
-      <header>
-        <nav>
-          {!home && (
-            <a href="#home">
-              <Icon name="back" />
-              Home
-            </a>
-          )}
-          <button onClick={() => open('archive')}>
-            <Icon name="archive" />
-            Fight archive
+      <Masthead section={route} onArchive={() => open('archive')}>
+        <button aria-label="How it works" className="help" onClick={() => open('help')}>
+          ?
+        </button>
+        {full && (
+          <button
+            className="expand"
+            aria-label="Toggle fullscreen"
+            onClick={() => {
+              (document.fullscreenElement
+                ? document.exitFullscreen()
+                : document.documentElement.requestFullscreen()
+              ).catch(() => setFull(false));
+            }}
+          >
+            <Icon name="expand" />
           </button>
-          {!elo && (
-            <a href="#elo">
-              <Icon name="trophy" />
-              Elo rankings
-            </a>
-          )}
-        </nav>
-        <div className="tools">
-          <button aria-label="How it works" className="help" onClick={() => open('help')}>
-            ?
-          </button>
-          {full && (
-            <button
-              className="expand"
-              aria-label="Toggle fullscreen"
-              onClick={() => {
-                (document.fullscreenElement
-                  ? document.exitFullscreen()
-                  : document.documentElement.requestFullscreen()
-                ).catch(() => setFull(false));
-              }}
-            >
-              <Icon name="expand" />
-            </button>
-          )}
-        </div>
-      </header>
+        )}
+      </Masthead>
       <main>
         {home ? (
-          <Title />
+          <Title index={index} step={step} />
         ) : elo ? (
           <Rankings
             {...{ year, setYear, division, setDivision }}
@@ -306,8 +317,13 @@ export default function Arcade() {
       </main>
       {panel && (
         <Modal
-          title={{ archive: 'Fight archive', details: 'Fight details', help: 'How to play' }[panel.type]}
-          close={() => setPanel(null)}
+          wide={panel.type === 'details'}
+          title={{ archive: 'Fight archive', details: 'Deep Dive', help: 'How to play' }[panel.type]}
+          close={() => {
+            setPanel(null);
+            if (['#disagreements', '#archive'].includes(location.hash))
+              history.replaceState(null, '', '#home');
+          }}
         >
           {panel.type === 'archive' ? (
             <Archive

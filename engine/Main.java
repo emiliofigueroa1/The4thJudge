@@ -32,12 +32,16 @@ public final class Main {
         var calibration=new Calibration(fights);
         var ratings=new Ratings();
         var careers=new Careers();
+        var interactions=new Interactions();
         Path dir=Files.createDirectories(Path.of(args[1]));
         try (var factors=new Tsv(dir,"weights","factor wins comparisons percent points category");
              var curves=new Tsv(dir,"curves","factor points reference_90_per_5min positive_rounds");
              var credits=new Tsv(dir,"round_credits","fight_id round_no side factor points");
              var scores=new Tsv(dir,"scores","fight_id round_no side fighter_id score");
              var verdicts=new Tsv(dir,"verdicts","fight_id rounds_a rounds_b ties winner_side");
+             var contexts=new Tsv(dir,"round_context","fight_id round_no side n produced faced volume conversion");
+             var responses=new Tsv(dir,"round_response","fight_id round_no side exposure threshold observed starting following n mean_change min_change max_change");
+             var leverage=new Tsv(dir,"round_leverage","fight_id round_no side factor units last_point round_change fight_change");
              var board=new Tsv(dir,"ratings","fighter_id division rating bouts provisional rank");
              var history=new Tsv(dir,"history","fight_id fighter_id division before after");
              var distribution=new Tsv(dir,"division_stats","division metric n mean p25 median p75");
@@ -50,8 +54,11 @@ public final class Main {
                 int end=start+1;
                 while (end<fights.size() && fights.get(end).day().equals(fights.get(start).day())) end++;
                 var day=fights.subList(start,end);
+                interactions.day(day,contexts,responses);
                 for (Fight f:day) {
-                    var performance=Judging.evaluate(f,calibration.forFight(f),scores,verdicts,credits);
+                    var scale=calibration.forFight(f);
+                    var performance=Judging.evaluate(f,scale,scores,verdicts,credits);
+                    Leverage.write(f,scale,leverage);
                     careers.observe(f,performance);
                 }
                 ratings.replayDay(day,history);
