@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import { archive, portrait } from '../lib/archive.mjs';
 import { paint, family, duration } from '../lib/animation.mjs';
-const get = (p) => archive(new URLSearchParams(p));
+const get = (p) => archive(new URLSearchParams(p), { research: true });
 const yan = '5c3c4bcc6c746ca0';
 test('Each archive has its own matches, with stable pagination', () => {
   const cases = { decision: 4145, knockout: 2930, submission: 1724 };

@@ -46,3 +46,8 @@ dbt_packages/
 *.enc
 *.zip
 .checks/
+
+# Developer environments, formatter caches and the archived shortcut tree
+.ruff_cache/
+/legacy/03-storing/ingestion-data
+/legacy/ingestion-data/

@@ -1,3 +1,4 @@
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { apex, recordReview, isLocal } from '../lib/apex.mjs';
@@ -21,14 +22,36 @@ test('Apex validates inputs and all six factors reproduce the published snapshot
       release = lab.release;
     assert.equal(lab.summary.length, 126);
     const base = lab.summary.find((x) => x.mask === 63 && x.phase === 'archive');
-    assert.deepEqual([base.n, base.hits, base.sensitive, base.changed], [4145, 3410, 364, 0]);
+    // Cross-check the live release, not a fixed December event count.
+    const db = new DatabaseSync('../runtime/serving.sqlite', { readOnly: true });
+    try {
+      const totals = db
+        .prepare(
+          "SELECT count(*) n,sum(v.winner_side=case when p.result='W' then 1 when p.result='L' then 2 else 0 end) hits from verdicts v join participants p using(fight_id) where p.side=1",
+        )
+        .get();
+      const sensitive = db
+        .prepare(
+          "select count(distinct fight_id) n from round_leverage where fight_change=1 and factor!='control_seconds'",
+        )
+        .get().n;
+      assert.deepEqual(
+        [base.n, base.hits, base.sensitive, base.changed],
+        [totals.n, totals.hits, sensitive, 0],
+      );
+    } finally {
+      db.close();
+    }
     for (const r of lab.summary) {
       assert.equal(r.hits - r.base, r.resolved - r.introduced);
       assert.ok(r.changed >= r.resolved + r.introduced);
     }
     const q = { release, mask: 31, phase: 'archive', filter: 'changed' };
-    assert.equal(get(q).total, 14);
-    assert.equal(get({ ...q, offset: 8 }).cases.length, 6);
+    assert.equal(
+      get(q).total,
+      lab.summary.find((r) => r.phase === q.phase && r.mask === q.mask).changed,
+    );
+    assert.equal(get({ ...q, offset: 8 }).cases.length, Math.min(8, Math.max(0, get(q).total - 8)));
     for (const invalid of [
       { offset: -1 },
       { phase: 'bad' },
@@ -96,3 +119,35 @@ test('Only same-origin loopback reviews are accepted', () => {
   for (const change of [{ origin: '' }, { host: 'example.com' }, { 'sec-fetch-site': 'cross-site' }])
     assert.equal(isLocal(new Headers({ ...h, ...change }), true), false);
 });
+
+// A review belongs to one release and a real experiment. No fixture uses the user's review desk.
+for (const [name, patch] of [
+  ['absent release', { release: null }],
+  ['out of range', { item: 'config-64' }],
+  ['empty mask', { item: 'config-0' }],
+  ['invalid decision', { status: 'deployed' }],
+  ['blank note', { note: ' ' }],
+  ['oversized note', { note: 'x'.repeat(501) }],
+  ['missing confirmation', { confirm: false }],
+  ['unknown action', { kind: 'publish' }],
+  ['noninteger revision', { previous: 0.5 }],
+  ['stale revision', { previous: 1 }],
+])
+  test('review rejects ' + name, () =>
+    temp((get, write) => {
+      const { release } = get();
+      assert.throws(() =>
+        write({
+          release,
+          kind: 'review',
+          item: 'config-1',
+          status: 'approved',
+          note: 'Fixture',
+          confirm: true,
+          previous: 0,
+          ...patch,
+        }),
+      );
+      assert.equal(get().reviews.length, 0);
+    }),
+  );

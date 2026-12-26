@@ -12,8 +12,8 @@ from collector import ALL_DB, DB, ROOT, DECISIONS
 import ranking_monitor as rm
 
 START = '2011-01-01'
-CARDS = ROOT/'scorecards.sqlite'
-AUDIT = ROOT/'round_stats.sqlite'
+CARDS = ROOT.parent/'scorecards.sqlite'
+AUDIT = ROOT.parent/'round_stats.sqlite'
 STORE = ROOT/'modern.sqlite'
 NAMES = ['Royce Gracie','Randy Couture','Matt Hughes','GSP','Anderson Silva','DJ',
          'Khabib Nurmagomedov','Islam Makhachev','Alexander Volkanovski','Jon Jones']

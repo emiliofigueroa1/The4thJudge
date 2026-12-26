@@ -1,0 +1,6 @@
+# Keep source readers usable on the older macOS feed interpreter.
+target-version = "py39"
+line-length = 100
+extend-exclude = ["runtime", "legacy", "frontend", ".runtime", "ingestion-data"]
+[lint]
+select = ["E9", "F63", "F7", "F82", "F401", "F841"]

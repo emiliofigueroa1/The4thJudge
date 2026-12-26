@@ -8,7 +8,7 @@ import { Archive, Details, Rankings, Modal, Guide, useData } from './Panels';
 import { Icon, Masthead } from './Masthead';
 const reels = Object.values(defaults);
 const idle = { decision: true, kind: 'decision', division: '', verdict: { winner_side: 0 } };
-function Title({ index, step }) {
+function Title({ index, step, search }) {
   const id = reels[index];
   const { data: f, error } = useData('id=' + id);
   const ref = useRef(null);
@@ -28,10 +28,37 @@ function Title({ index, step }) {
             Fourth Judge
           </canvas>
         </h1>
-        <p>Predicting the most unpredictable sport</p>
-        <a className="gold start" href={'#fight/' + id}>
-          <Icon name="play" /> Enter arena
-        </a>
+        <p>Explore past fights. Compare the judges’ calls with ours.</p>
+        <form
+          className="fightSearch"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            search(new FormData(e.currentTarget).get('q').trim());
+          }}
+        >
+          <input
+            name="q"
+            type="search"
+            placeholder="Fighter or event"
+            aria-label="Fighter, matchup or event"
+            autoComplete="off"
+            maxLength={90}
+          />
+          <button type="submit" className="gold">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="6.5" cy="6.5" r="4.8" />
+              <path d="M10 10l5 5" />
+            </svg>{' '}
+            Find fights
+          </button>
+        </form>
       </div>
       <Duel fight={idle} phase="ready" />
       <div className="reel" role="group" aria-label="Featured replays">
@@ -39,7 +66,9 @@ function Title({ index, step }) {
           <Icon name="back" />
         </button>
         <a href={'#fight/' + id} aria-live="polite" aria-atomic="true">
-          <small>Featured replay {f && <> · {eventLabel(f)}</>}</small>
+          <small>
+            <Icon name="play" /> Featured replay {f && <> · {eventLabel(f)}</>}
+          </small>
           {f ? (
             <strong>
               {f.sides[0].name} <i>vs</i> {f.sides[1].name}
@@ -133,7 +162,7 @@ function Outcome({ fight: f }) {
   return (
     <div className="outcome" role="status">
       <div className="label">
-        {f.decision ? (f.verdict.winner_side ? 'Model winner' : 'Model verdict') : 'Official winner'}
+        {f.decision ? (f.verdict.winner_side ? 'Our pick' : 'Our score') : 'Official winner'}
       </div>
       <h2>
         {result(f, !!f.decision)}
@@ -145,7 +174,7 @@ function Outcome({ fight: f }) {
             {same ? 'Agrees' : 'Disagrees'} with official decision
           </strong>
           <p>
-            Official · {result(f)} · {f.method.split(' - ')[1]}
+            Official result · {result(f)} · {f.method.split(' - ')[1]}
           </p>
         </>
       ) : (
@@ -213,7 +242,7 @@ function Stage({ id, open }) {
         {phase === 'done' ? (
           <>
             <button className="gold run diveButton" onClick={() => open('details', f)}>
-              Deep Dive <Icon name="forward" />
+              Fight stats <Icon name="forward" />
             </button>
             <button className="dark" onClick={() => setPhase('running')}>
               <Icon name="play" /> Replay
@@ -223,11 +252,11 @@ function Stage({ id, open }) {
           <>
             <button className="gold run" onClick={() => setPhase(running ? 'done' : 'running')}>
               {!running && <Icon name="play" />}
-              {running ? 'Skip' : 'Go'}
+              {running ? 'Skip' : 'Play'}
             </button>
             <button className="dark" onClick={() => open('details', f)}>
               <Icon name="detail" />
-              Fight details
+              Fight stats
             </button>
           </>
         )}
@@ -243,11 +272,15 @@ export default function Arcade() {
   const [route, setRoute] = useState('home'),
     [panel, setPanel] = useState(null),
     [full, setFull] = useState(false);
-  const [filter, setFilter] = useState({ kind: 'decision', q: '', division: '', offset: 0 });
-  const [year, setYear] = useState('2026'),
+  const [filter, setFilter] = useState({ kind: 'all', q: '', division: '', offset: 0 });
+  const [year, setYear] = useState('latest'),
     [division, setDivision] = useState('');
   const home = route === 'home',
     elo = route === 'elo';
+  function search(q) {
+    setFilter({ kind: 'all', q, division: '', offset: 0 });
+    open('archive');
+  }
   function open(type, fight) {
     setPanel({ type, fight });
   }
@@ -302,23 +335,31 @@ export default function Arcade() {
       </Masthead>
       <main>
         {home ? (
-          <Title index={index} step={step} />
+          <Title index={index} step={step} search={search} />
         ) : elo ? (
-          <Rankings
-            {...{ year, setYear, division, setDivision }}
-            onSelect={(name) => {
-              setFilter({ kind: 'decision', q: name, division: '', offset: 0 });
-              open('archive');
-            }}
-          />
+          <Rankings {...{ year, setYear, division, setDivision }} onSelect={search} />
         ) : (
           <Stage key={route} id={route.slice(6)} open={open} />
         )}
       </main>
+      <a
+        className="developerKey"
+        href="/apex"
+        aria-label="Developer key · The Apex"
+        title="Developer access to The Apex"
+      >
+        <svg viewBox="0 0 20 16" fill="currentColor" aria-hidden="true">
+          <path
+            fillRule="evenodd"
+            d="M3 2h7v2h2v2h8v6h-3v-2h-2v2h-3v-2h-1v2H9v2H3v-2H1V4h2zm1 4v4h4V6z"
+          />
+        </svg>
+        <span>Dev</span>
+      </a>
       {panel && (
         <Modal
           wide={panel.type === 'details'}
-          title={{ archive: 'Fight archive', details: 'Deep Dive', help: 'How to play' }[panel.type]}
+          title={{ archive: 'Fight archive', details: 'Fight stats', help: 'How it works' }[panel.type]}
           close={() => {
             setPanel(null);
             if (['#disagreements', '#archive'].includes(location.hash))

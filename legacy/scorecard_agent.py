@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 from contextlib import closing
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / 'scorecards.sqlite'
 CONFIG = 'https://fightcanon.com/db/config.json'
 TABLES = ('judge_scores', 'fight_aliases', 'fighter_aliases', 'fights', 'events')

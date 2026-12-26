@@ -1,4 +1,5 @@
 """Offline contract checks. Uses only a throwaway SQL fixture."""
+
 import hashlib
 from pathlib import Path
 import sqlite3
@@ -12,12 +13,12 @@ from .store import snapshot
 class ReadApi(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        temporary=tempfile.TemporaryDirectory()
+        temporary = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temporary.cleanup)
-        run=Path(temporary.name)
-        cls.db=run/"serving.sqlite"
-        (run/"token").write_text("A"*48)
-        db=sqlite3.connect(cls.db)
+        run = Path(temporary.name)
+        cls.db = run / "serving.sqlite"
+        (run / "token").write_text("A" * 48)
+        db = sqlite3.connect(cls.db)
         db.executescript("""
         CREATE TABLE metadata(key,value);
         INSERT INTO metadata VALUES ('release_id','demo'),('latest_event','2020-01-01');
@@ -51,90 +52,148 @@ class ReadApi(unittest.TestCase):
         INSERT INTO division_stats VALUES ('Flyweight','knockdowns',2,0,0,0,0);
         """)
         db.close()
-        cls.client=TestClient(create_app(run),base_url="https://127.0.0.1:8443")
+        cls.client = TestClient(create_app(run), base_url="https://127.0.0.1:8443")
         cls.addClassCleanup(cls.client.close)
-        cls.auth={"Authorization":"Bearer "+"A"*48}
+        cls.auth = {"Authorization": "Bearer " + "A" * 48}
 
-    def get(self,path,code=200):
-        reply=self.client.get("/api/v1/"+path,headers=self.auth)
-        self.assertEqual(reply.status_code,code,reply.text[:160])
-        self.assertNotIn("DO_NOT_SHOW",reply.text)
-        self.assertEqual(reply.headers["Cache-Control"],"no-store")
-        if code==200:
-            self.assertEqual(reply.headers["X-Release-ID"],"demo")
+    def get(self, path, code=200):
+        reply = self.client.get("/api/v1/" + path, headers=self.auth)
+        self.assertEqual(reply.status_code, code, reply.text[:160])
+        self.assertNotIn("DO_NOT_SHOW", reply.text)
+        self.assertEqual(reply.headers["Cache-Control"], "no-store")
+        if code == 200:
+            self.assertEqual(reply.headers["X-Release-ID"], "demo")
         return reply.json()
 
     def test_all_routes(self):
-        reply=self.client.get("/openapi.json",headers=self.auth)
-        self.assertEqual(reply.status_code,200)
-        paths=reply.json()["paths"]
-        self.assertEqual(len(paths),13)
-        for path,ops in paths.items():
-            self.assertEqual(list(ops),["get"])
+        reply = self.client.get("/openapi.json", headers=self.auth)
+        self.assertEqual(reply.status_code, 200)
+        paths = reply.json()["paths"]
+        self.assertEqual(len(paths), 13)
+        for path, ops in paths.items():
+            self.assertEqual(list(ops), ["get"])
             self.assertTrue(ops["get"]["security"])
-            self.get(path.removeprefix("/api/v1/").format(fight_id="d",fighter_id="a",division="Flyweight"))
+            self.get(
+                path.removeprefix("/api/v1/").format(
+                    fight_id="d", fighter_id="a", division="Flyweight"
+                )
+            )
 
     def test_local_dashboard(self):
         with tempfile.TemporaryDirectory() as folder:
             # The browser service should run from the database alone.
-            run=Path(folder)
-            (run/"serving.sqlite").write_bytes(self.db.read_bytes())
-            app=create_app(run,dashboard_only=True)
-            url="http://127.0.0.1:8442"
-            with TestClient(app,base_url=url,client=("127.0.0.1",50000)) as browser:
-                home=browser.get("/")
-                self.assertEqual(home.status_code,200)
-                self.assertNotIn('type="password"',home.text)
-                self.assertNotIn("Authorization",browser.get("/screen.js").text)
-                for path in ("fights","fights/d/rounds","fights/d/judges",
-                             "fights/d/statistical-scorecard","rankings","openapi.json"):
-                    response=browser.get("/archive/"+path)
-                    self.assertEqual(response.status_code,200,path)
-                    self.assertNotIn("DO_NOT_SHOW",response.text)
-                for path in ("/archive/fighters","/archive/fights/d/scorecards","/api/v1/fights","/openapi.json"):
-                    self.assertEqual(browser.get(path,headers=self.auth).status_code,404)
-                for headers in ({"Origin":"https://outside.invalid"},{"Host":"outside.invalid"},
-                                {"Sec-Fetch-Site":"cross-site"},{"Sec-Fetch-Site":"same-site"}):
-                    self.assertEqual(browser.get("/archive/fights",headers=headers).status_code,403)
-                self.assertEqual(browser.post("/archive/fights").status_code,405)
-            with TestClient(app,base_url=url,client=("192.0.2.1",50000)) as outside:
-                self.assertEqual(outside.get("/archive/fights").status_code,403)
-        with TestClient(self.client.app,base_url="https://127.0.0.1:8443",client=("127.0.0.1",50000)) as secure:
-            self.assertEqual(secure.get("/archive/fights").status_code,200)
-            self.assertEqual(secure.get("/api/v1/fights").status_code,401)
-            self.assertEqual(secure.get("/openapi.json").status_code,401)
+            run = Path(folder)
+            (run / "serving.sqlite").write_bytes(self.db.read_bytes())
+            app = create_app(run, dashboard_only=True)
+            url = "http://127.0.0.1:8442"
+            with TestClient(app, base_url=url, client=("127.0.0.1", 50000)) as browser:
+                home = browser.get("/")
+                self.assertEqual(home.status_code, 200)
+                self.assertNotIn('type="password"', home.text)
+                self.assertNotIn("Authorization", browser.get("/screen.js").text)
+                for path in (
+                    "fights",
+                    "fights/d/rounds",
+                    "fights/d/judges",
+                    "fights/d/statistical-scorecard",
+                    "rankings",
+                    "openapi.json",
+                ):
+                    response = browser.get("/archive/" + path)
+                    self.assertEqual(response.status_code, 200, path)
+                    self.assertNotIn("DO_NOT_SHOW", response.text)
+                for path in (
+                    "/archive/fighters",
+                    "/archive/fights/d/scorecards",
+                    "/api/v1/fights",
+                    "/openapi.json",
+                ):
+                    self.assertEqual(browser.get(path, headers=self.auth).status_code, 404)
+                for headers in (
+                    {"Origin": "https://outside.invalid"},
+                    {"Host": "outside.invalid"},
+                    {"Sec-Fetch-Site": "cross-site"},
+                    {"Sec-Fetch-Site": "same-site"},
+                ):
+                    self.assertEqual(
+                        browser.get("/archive/fights", headers=headers).status_code, 403
+                    )
+                self.assertEqual(browser.post("/archive/fights").status_code, 405)
+            with TestClient(app, base_url=url, client=("192.0.2.1", 50000)) as outside:
+                self.assertEqual(outside.get("/archive/fights").status_code, 403)
+        with TestClient(
+            self.client.app, base_url="https://127.0.0.1:8443", client=("127.0.0.1", 50000)
+        ) as secure:
+            self.assertEqual(secure.get("/archive/fights").status_code, 200)
+            self.assertEqual(secure.get("/api/v1/fights").status_code, 401)
+            self.assertEqual(secure.get("/openapi.json").status_code, 401)
 
     def test_boundary(self):
-        before=hashlib.sha256(self.db.read_bytes()).digest()
-        self.assertEqual(self.client.get("/openapi.json").status_code,401)
-        self.assertEqual(self.client.get("/api/v1/fighters?token="+"A"*48).status_code,401)
-        self.assertEqual(self.client.get("http://127.0.0.1:8443/").status_code,403)
-        self.assertEqual(self.client.get("/",headers={"Origin":"https://outside.invalid"}).status_code,403)
-        self.assertEqual(self.client.get("/",headers={"Host":"host.invalid"}).status_code,403)
-        for method in ("HEAD","POST","DELETE","PATCH","PUT","OPTIONS"):
-            self.assertEqual(self.client.request(method,"/api/v1/fights",headers=self.auth).status_code,405)
-        for path in ("models","scale","weights","edit","matchup"):
-            self.get(path,404)
-        self.get("fighters?limit=101",422)
-        self.get("fighters?offset=-1",422)
-        self.assertEqual(self.get("fighters?search=%27%20OR%201%3D1")["total"],0)
+        before = hashlib.sha256(self.db.read_bytes()).digest()
+        self.assertEqual(self.client.get("/openapi.json").status_code, 401)
+        self.assertEqual(self.client.get("/api/v1/fighters?token=" + "A" * 48).status_code, 401)
+        self.assertEqual(self.client.get("http://127.0.0.1:8443/").status_code, 403)
+        self.assertEqual(
+            self.client.get("/", headers={"Origin": "https://outside.invalid"}).status_code, 403
+        )
+        self.assertEqual(self.client.get("/", headers={"Host": "host.invalid"}).status_code, 403)
+        for method in ("HEAD", "POST", "DELETE", "PATCH", "PUT", "OPTIONS"):
+            self.assertEqual(
+                self.client.request(method, "/api/v1/fights", headers=self.auth).status_code, 405
+            )
+        for path in ("models", "scale", "weights", "edit", "matchup"):
+            self.get(path, 404)
+        self.get("fighters?limit=101", 422)
+        self.get("fighters?offset=-1", 422)
+        self.assertEqual(self.get("fighters?search=%27%20OR%201%3D1")["total"], 0)
         with snapshot(self.db) as store:
             with self.assertRaises(sqlite3.OperationalError):
                 store.db.execute("DELETE FROM fighters")
-        self.assertEqual(before,hashlib.sha256(self.db.read_bytes()).digest())
+        self.assertEqual(before, hashlib.sha256(self.db.read_bytes()).digest())
 
     def test_scope(self):
-        self.assertEqual(self.get("fighters/a/fights")["total"],2)
-        self.assertEqual(self.get("fighters/a/fights?limit=1")["next_offset"],1)
-        self.assertEqual(self.get("fights?search=One")["total"],1)
-        for suffix in ("","/judges","/rounds","/scorecards","/statistical-scorecard"):
-            self.get("fights/f"+suffix,404)
-        self.assertEqual(self.get("fights/d/scorecards")["status"],"unavailable")
-        self.assertEqual(self.get("fights/d/statistical-scorecard")["verdict"]["winner_side"],1)
-        self.get("fights/d/rounds?round=2",404)
-        self.assertEqual(self.get("rankings")["total"],1)
-        self.assertEqual(self.get("rankings?include_provisional=true")["total"],2)
+        self.assertEqual(self.get("fighters/a/fights")["total"], 2)
+        self.assertEqual(self.get("fighters/a/fights?limit=1")["next_offset"], 1)
+        self.assertEqual(self.get("fights?search=One")["total"], 1)
+        for suffix in ("", "/judges", "/rounds", "/scorecards", "/statistical-scorecard"):
+            self.get("fights/f" + suffix, 404)
+        self.assertEqual(self.get("fights/d/scorecards")["status"], "unavailable")
+        self.assertEqual(self.get("fights/d/statistical-scorecard")["verdict"]["winner_side"], 1)
+        self.get("fights/d/rounds?round=2", 404)
+        self.assertEqual(self.get("rankings")["total"], 1)
+        self.assertEqual(self.get("rankings?include_provisional=true")["total"], 2)
+
+    # Exercise the real routing stack with an isolated two-bout fixture. GET is the only API method.
+    def test_authentication_required(self):
+        self.assertEqual(self.client.get("/api/v1/fights").status_code, 401)
+
+    def test_unknown_fighter(self):
+        self.get("fighters/absent", 404)
+
+    def test_missing_match(self):
+        self.get("fights/absent", 404)
+
+    def test_no_negative_limit(self):
+        self.get("fighters?limit=-1", 422)
+
+    def test_no_zero_page_size(self):
+        self.get("fighters?limit=0", 422)
+
+    def test_page_past_end(self):
+        self.assertEqual(self.get("fighters?offset=500")["items"], [])
+
+    def test_final_page(self):
+        self.assertIsNone(self.get("fighters/a/fights?offset=1&limit=1")["next_offset"])
+
+    def test_no_finish_score(self):
+        self.get("fights/f/statistical-scorecard", 404)
+
+    def test_draw_without_panel_not_invented(self):
+        self.assertEqual(self.get("fights/d/scorecards")["status"], "unavailable")
+
+    def test_missing_round(self):
+        self.get("fights/d/rounds?round=4", 404)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     unittest.main()

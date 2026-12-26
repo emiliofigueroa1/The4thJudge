@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 from collector import ALL_DB, METRICS, PAIRS, ROOT, clean, fetch, link_id, values
 
-STORE = ROOT / 'round_stats.sqlite'
+STORE = ROOT.parent / 'round_stats.sqlite'
 SINCE = '2010-01-01'
 REVISION = 'https://api.github.com/repos/Greco1899/scrape_ufc_stats/commits/main'
 RAW = 'https://raw.githubusercontent.com/Greco1899/scrape_ufc_stats/'

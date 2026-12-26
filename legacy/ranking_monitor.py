@@ -7,7 +7,7 @@ from collector import ROOT, DB, DECISIONS, ALL_DB
 import elo, math
 
 STORE = ROOT/'ratings.sqlite'
-BIN = ROOT/'.runtime'/'bin'
+BIN = ROOT.parent/'.runtime'/'bin'
 if not (BIN/'javac').is_file():
     BIN = Path('.')  # Bare java and javac commands use PATH on a fresh clone.
 CLASSES = ROOT/'.classes-v2'

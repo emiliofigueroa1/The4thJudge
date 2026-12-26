@@ -24,16 +24,26 @@ const columns = [
   ...Object.keys(measures).flatMap((x) => [x + '_landed', x + '_attempted']),
 ];
 export function clock(s) {
-  return Number.isFinite(s) ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '—';
+  return Number.isInteger(s) && s >= 0
+    ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
+    : '—';
 }
 export function accuracy(landed, attempted) {
-  return Number.isFinite(landed) && attempted > 0 ? Math.round((100 * landed) / attempted) + '%' : '—';
+  return Number.isFinite(landed) &&
+    Number.isFinite(attempted) &&
+    landed >= 0 &&
+    landed <= attempted &&
+    attempted > 0
+    ? Math.round((100 * landed) / attempted) + '%'
+    : '—';
 }
 export function values(f, n = 0) {
   return [1, 2].map((side) => {
     const rows = f.rounds.filter((row) => row.side === side && (!n || row.round_no === n));
     const complete =
-      rows.length === (n ? 1 : f.end_round) && new Set(rows.map((r) => r.round_no)).size === rows.length;
+      rows.every((r) => Number.isInteger(r.round_no) && r.round_no >= 1 && r.round_no <= f.end_round) &&
+      rows.length === (n ? 1 : f.end_round) &&
+      new Set(rows.map((r) => r.round_no)).size === rows.length;
     const data = {};
     for (const key of columns) {
       data[key] =
@@ -42,7 +52,9 @@ export function values(f, n = 0) {
           : null;
     }
     data.other_landed =
-      data.total_landed != null && data.significant_landed != null
+      data.total_landed != null &&
+      data.significant_landed != null &&
+      data.total_landed >= data.significant_landed
         ? data.total_landed - data.significant_landed
         : null;
     if (n && complete) data.earned = rows[0].earned;

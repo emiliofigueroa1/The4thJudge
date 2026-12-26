@@ -5,8 +5,8 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
-DB = ROOT/'ufc.sqlite'  # Decision archive and scoring targets
-ALL_DB = ROOT/'all_fights.sqlite'  # Performance history for every method
+DB = ROOT.parent/'ufc.sqlite'  # Decision archive and scoring targets
+ALL_DB = ROOT.parent/'all_fights.sqlite'  # Performance history for every method
 MIRROR = 'https://raw.githubusercontent.com/Greco1899/scrape_ufc_stats/main/ufc_'
 BASE = 'https://ufcstats.com/'
 DECISIONS = ('Decision - Unanimous', 'Decision - Split', 'Decision - Majority')

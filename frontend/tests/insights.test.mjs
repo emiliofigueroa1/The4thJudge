@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { archive } from '../lib/archive.mjs';
 import { values, scores, clock, accuracy, biggestGap } from '../lib/analytics.mjs';
-const load = (id) => archive(new URLSearchParams({ id }));
+const load = (id) => archive(new URLSearchParams({ id }), { research: true });
 test('Decision details use complete round data and saved scores in corner order', () => {
   const f = load('5c3c4bcc6c746ca0');
   const all = values(f),

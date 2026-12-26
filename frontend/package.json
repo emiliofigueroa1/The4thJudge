@@ -6,9 +6,9 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "next dev -H 127.0.0.1 -p 3000",
+    "dev": "next dev -H 127.0.0.1 -p 3008",
     "build": "next build --webpack",
-    "start": "next start -H 127.0.0.1 -p 3000",
+    "start": "next start -H 127.0.0.1 -p 3007",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {

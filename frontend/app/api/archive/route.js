@@ -1,7 +1,8 @@
+import { hasLabAccess } from '../../access';
 import { archive, portrait } from '../../../lib/archive.mjs';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export function GET(req) {
+export async function GET(req) {
   const host = req.headers.get('host') || '';
   const site = req.headers.get('sec-fetch-site');
   if (
@@ -20,10 +21,10 @@ export function GET(req) {
           })
         : new Response(null, { status: 404 });
     }
-    const data = archive(p);
+    const data = archive(p, { research: p.has('id') && (await hasLabAccess()) });
     return Response.json(data ?? { message: 'No matching archive entry.' }, {
       status: data ? 200 : 404,
-      headers: { 'Cache-Control': 'private, no-store' },
+      headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie' },
     });
   } catch {
     return Response.json({ message: 'Local archive unavailable.' }, { status: 503 });

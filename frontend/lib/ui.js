@@ -13,6 +13,7 @@ export const divisions = [
   "Women's Featherweight",
 ];
 export const kinds = {
+  all: 'All fights',
   decision: 'Decisions',
   knockout: 'Knockouts',
   submission: 'Submissions',

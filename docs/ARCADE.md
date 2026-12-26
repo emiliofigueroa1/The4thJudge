@@ -1,4 +1,6 @@
-# The Fourth Judge arcade
+# Classic FastAPI arcade
+
+This guide covers the earlier dashboard. For the current website use the [Next.js guide](../frontend/README.md).
 
 Double-click **Start Arcade.command**. If the dashboard is already running on port 8445, this opens it again. Otherwise a local server starts. Close the terminal with Control-C when finished. Use the question mark for help. The original dashboard is available at [/classic](http://127.0.0.1:8445/classic).
 

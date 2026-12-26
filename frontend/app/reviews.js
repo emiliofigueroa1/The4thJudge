@@ -1,8 +1,8 @@
 'use server';
-import { headers } from 'next/headers';
-import { isLocal, recordReview } from '../lib/apex.mjs';
+import { hasLabAccess } from './access';
+import { recordReview } from '../lib/apex.mjs';
 export async function saveLocalReview(input) {
-  if (!isLocal(await headers(), true)) return false;
+  if (!(await hasLabAccess(true))) return false;
   try {
     return recordReview(input);
   } catch {

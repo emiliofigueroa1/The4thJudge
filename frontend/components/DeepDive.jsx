@@ -29,7 +29,7 @@ function Profile({ fighter: s, winner, model }) {
               <svg aria-hidden="true" viewBox="0 0 12 10" fill="currentColor">
                 <path d="M0 1h2v2h2V1h1V0h2v1h1v2h2V1h2v6H0zm0 7h12v2H0z" />
               </svg>{' '}
-              {model ? 'Model' : 'Official'} winner
+              {model ? 'Our' : 'Official'} winner
             </b>
           ) : s.side === 1 ? (
             'Red corner'
@@ -57,7 +57,7 @@ function Scoreboard({ f }) {
       <div className="scoreboard">
         {profile(0)}
         <div className="scoreline">
-          <small>{model ? (v.winner_side ? 'Model rounds' : 'Model draw') : 'Finish'}</small>
+          <small>{model ? (v.winner_side ? 'Our rounds' : 'Our draw') : 'Finish'}</small>
           {model ? (
             <strong>
               <span className="side1">{v.rounds_a}</span> – <span className="side2">{v.rounds_b}</span>
@@ -230,9 +230,13 @@ function Overview({ f, n, pair, byPosition, setPosition, preferPoints, setPrefer
   const roundLead =
     red == null || blue == null
       ? null
-      : red === blue
-        ? 'Model · Tied round'
-        : 'Model · ' + f.sides[red > blue ? 0 : 1].name + ' by ' + number(Math.abs(red - blue)) + ' pts';
+      : Math.abs(red - blue) < 1e-9
+        ? 'Tied round'
+        : 'Round leader · ' +
+          f.sides[red > blue ? 0 : 1].name +
+          ' by ' +
+          number(Math.abs(red - blue)) +
+          ' pts';
   return (
     <div className="overview">
       <section className="insightCard">
@@ -276,7 +280,7 @@ function Overview({ f, n, pair, byPosition, setPosition, preferPoints, setPrefer
               ? 'Finishes use the official result. The model scores decisions only.'
               : n
                 ? 'Other strikes are total strikes minus significant strikes.'
-                : 'Select a round for model points. Rounds won determine the verdict.'}
+                : 'Select a round to compare the two fighters. Whoever wins more rounds gets our pick.'}
           </p>
         )}
       </section>
@@ -368,7 +372,7 @@ export default function DeepDive({ fight: f, children }) {
           <RoundStrip {...{ f, n, select }} />
           <p className="scaleNote">
             {f.decision
-              ? 'Model scores out of 100 per round · Unrounded scores decide each round.'
+              ? 'Our scores are out of 100. Select a round to see its stats.'
               : 'Round durations · Select a round to filter the statistics.'}
           </p>
           {tab === 'Interactions' ? (

@@ -20,12 +20,21 @@ const filter = {
 function list(db, params) {
   const kind = params.get('kind') || 'decision';
   // A disagreement is a filtered decision. Keep its replay and scorecard type unchanged.
+  const all = kind === 'all';
   const disagreements = kind === 'disagreement';
-  if (!disagreements && !Object.hasOwn(filter, kind)) return null;
+  if (!all && !disagreements && !Object.hasOwn(filter, kind)) return null;
   const query = (params.get('q') || '').trim().slice(0, 90).replace(/['’]/g, '').replace(/\s+/g, ' ');
   const division = params.get('division')?.slice(0, 48);
-  const offset = Math.max(0, Math.min(50000, parseInt(params.get('offset')) || 0));
-  const clauses = [disagreements ? filter.decision : filter[kind]],
+  const rawOffset = params.get('offset') || '0';
+  if (!/^\d{1,5}$/.test(rawOffset) || Number(rawOffset) > 50000) return null;
+  const offset = Number(rawOffset);
+  const clauses = [
+      all
+        ? '(' + Object.values(filter).join(' OR ') + ')'
+        : disagreements
+          ? filter.decision
+          : filter[kind],
+    ],
     args = [];
   if (disagreements) {
     // Match the replay banner, including winner versus draw in either direction.
@@ -97,7 +106,7 @@ const metrics = [
   'clinch_landed',
   'ground_landed',
 ];
-function fight(db, id, version) {
+function fight(db, id, version, research) {
   if (!/^[a-f0-9]{16}$/.test(id)) return null;
   const f = db
     .prepare(
@@ -109,7 +118,13 @@ function fight(db, id, version) {
   if (!f) return null;
   f.kind = f.decision ? 'decision' : f.method === 'Submission' ? 'submission' : 'knockout';
   const info = path.join(root, 'arcade/media.json');
-  const media = existsSync(info) ? JSON.parse(readFileSync(info, 'utf8')) : {};
+  // A damaged optional portrait cache must not take down the fight record.
+  let media = {};
+  try {
+    media = JSON.parse(readFileSync(info, 'utf8')) ?? {};
+  } catch {
+    /* Initials are the fallback. */
+  }
   f.sides = db
     .prepare(
       `SELECT p.side,p.fighter_id id,x.name,p.result,
@@ -136,7 +151,10 @@ function fight(db, id, version) {
       .all(id);
     f.rounds = db.prepare(projection).all(id);
     // Older snapshots can still show raw counts without claiming the new scoring rule.
-    if (db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='round_credits'").get()) {
+    if (
+      research &&
+      db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='round_credits'").get()
+    ) {
       const rows = db
         .prepare(
           'SELECT round_no,side,factor,points FROM round_credits WHERE fight_id=? ORDER BY round_no,side,factor',
@@ -201,6 +219,7 @@ function fight(db, id, version) {
   }
   // Older archives can still be replayed without the interaction analysis.
   const ready =
+    research &&
     db
       .prepare(
         "SELECT count(*) n FROM sqlite_master WHERE type='table' AND name IN ('round_context','round_response','round_leverage')",
@@ -244,9 +263,9 @@ function board(db, year, latest) {
  WHERE rank<=15 ORDER BY division,rank`,
     )
     .all(through);
-  return { items, through };
+  return { items, through, latestYear: Number(latest.slice(0, 4)) };
 }
-export function archive(params) {
+export function archive(params, { research = false } = {}) {
   return using('serving.sqlite', (db) => {
     const meta = Object.fromEntries(
       db
@@ -254,8 +273,16 @@ export function archive(params) {
         .all()
         .map((r) => [r.key, r.value]),
     );
-    if (params.has('id')) return fight(db, params.get('id'), meta.release_id);
-    if (params.has('year')) return board(db, Number(params.get('year')), meta.latest_event);
+    if (params.has('id')) return fight(db, params.get('id'), meta.release_id, research);
+    if (params.has('year')) {
+      const year = params.get('year');
+      if (year !== 'latest' && !/^\d{4}$/.test(year)) return null;
+      return board(
+        db,
+        Number(year === 'latest' ? meta.latest_event.slice(0, 4) : year),
+        meta.latest_event,
+      );
+    }
     return list(db, params);
   });
 }

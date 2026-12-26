@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { leaveLab } from '../app/apex/session';
 import { saveLocalReview } from '../app/reviews';
 import { factors, clock } from '../lib/analytics.mjs';
 import { Masthead } from './Masthead';
@@ -829,6 +830,9 @@ export default function Apex() {
   return (
     <>
       <Masthead section="apex">
+        <form action={leaveLab}>
+          <button className="lockLab">Lock lab</button>
+        </form>
         <a href="/#disagreements" className="axLink">
           Disagreements <span aria-hidden="true">↗</span>
         </a>

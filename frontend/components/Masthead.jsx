@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+
 export function Icon({ name }) {
   const paths = {
     lab: 'M6 1h8v2h-1v5l6 9v2H1v-2l6-9V3H6zm3 2v6l-2 3h6l-2-3V3zM7 14v2h2v-2zm4 1v2h2v-2z',
@@ -20,26 +20,6 @@ export function Icon({ name }) {
     </svg>
   );
 }
-function ApexLink() {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    const refresh = () =>
-      fetch('/api/apex?badge=1', { cache: 'no-store' })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => setCount(data?.count || 0))
-        .catch(() => {});
-    refresh();
-    window.addEventListener('focus', refresh);
-    return () => window.removeEventListener('focus', refresh);
-  }, []);
-  return (
-    <a className="apexLink" href="/apex">
-      <Icon name="lab" />
-      The Apex{!!count && <small>{count}</small>}
-    </a>
-  );
-}
-
 export function Masthead({ section, onArchive, children }) {
   const lab = section === 'apex';
   const archive = (
@@ -73,10 +53,7 @@ export function Masthead({ section, onArchive, children }) {
           </button>
         )}
         <a href="/#elo" aria-current={section === 'elo' ? 'page' : undefined}>
-          <Icon name="trophy" />{' '}
-          <span>
-            Elo<span className="longLabel"> rankings</span>
-          </span>
+          <Icon name="trophy" /> <span>Rankings</span>
         </a>
         {lab ? (
           <a className="apexLink" href="/apex" aria-current="page">
@@ -84,7 +61,11 @@ export function Masthead({ section, onArchive, children }) {
             The Apex
           </a>
         ) : (
-          <ApexLink />
+          <a href="/#disagreements">
+            <Icon name="detail" />
+            <span className="longLabel">Disagreements</span>
+            <span className="shortLabel">Disputes</span>
+          </a>
         )}
       </nav>
       <div className="tools">{children}</div>

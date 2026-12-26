@@ -552,3 +552,42 @@
     padding: 7px;
   }
 }
+.axUnlock {
+  max-width: 560px;
+  margin: 32px auto;
+}
+.axUnlock input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 14px;
+}
+.axUnlock label {
+  display: block;
+  margin-top: 18px;
+  font-weight: 650;
+}
+.axUnlock a {
+  color: var(--muted);
+  padding: 8px;
+}
+.axUnlock [role='alert'] {
+  color: var(--rose);
+}
+.tools .lockLab {
+  font: 600 13px system-ui;
+  width: auto;
+  padding: 8px;
+  color: var(--aqua);
+}
+@media (max-width: 740px) {
+  .mast:has(.lockLab) nav {
+    flex: initial;
+  }
+  .mast:has(.lockLab) .tools {
+    display: flex;
+  }
+  .tools .lockLab {
+    font-size: 12px;
+    padding: 4px;
+  }
+}

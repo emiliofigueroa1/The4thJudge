@@ -229,13 +229,6 @@ nav > *,
 .mast nav > *:focus-visible {
   outline-offset: -3px;
 }
-.apexLink small {
-  font: 700 11px/1 var(--mono);
-  background: var(--aqua);
-  color: var(--night);
-  padding: 3px 5px;
-  border-radius: var(--radius);
-}
 .tools {
   justify-self: end;
   gap: 4px;
@@ -448,31 +441,106 @@ canvas {
 .gold svg {
   width: 0.8em;
 }
-.start {
-  margin-top: clamp(20px, 4svh, 48px);
-  font-size: clamp(17px, 2.55svh, 26px);
-  text-transform: uppercase;
-  padding: 0.95em 1.65em;
-  clip-path: polygon(
-    0 8px,
-    8px 8px,
-    8px 0,
-    calc(100% - 8px) 0,
-    calc(100% - 8px) 8px,
-    100% 8px,
-    100% calc(100% - 8px),
-    calc(100% - 8px) calc(100% - 8px),
-    calc(100% - 8px) 100%,
-    8px 100%,
-    8px calc(100% - 8px),
-    0 calc(100% - 8px)
-  );
-}
-.start:focus-visible {
-  outline: 3px solid var(--night);
-  outline-offset: -9px;
-}
 
+/* The primary action works with a name, a matchup, an event, or an empty search. */
+.fightSearch {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: clamp(18px, 3.2svh, 40px);
+  width: min(94vw, 620px);
+  background: var(--night);
+  padding: 5px;
+  border: 1px solid var(--edge);
+  box-shadow: var(--shadow);
+}
+.fightSearch input {
+  background: var(--surface);
+  padding: 14px;
+  border: none;
+  font-weight: 500;
+}
+.fightSearch .gold {
+  box-shadow: inset 0 -4px #cf8824;
+  border: 0;
+  padding: 14px 20px;
+  font-size: 18px;
+}
+.fightSearch :focus-visible {
+  outline-offset: -3px;
+}
+.fightSearch .gold:focus-visible {
+  outline-color: var(--night);
+}
+.splash p {
+  width: 91vw;
+  text-wrap: balance;
+}
+.developerKey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  position: absolute;
+  left: 16px;
+  bottom: calc(5.5% - 20px);
+  color: var(--muted);
+  background: var(--night);
+  font: 700 12px var(--mono);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.developerKey:hover {
+  color: var(--aqua);
+  border-color: var(--aqua);
+}
+.developerKey svg {
+  width: 18px;
+  height: 18px;
+}
+.elo .developerKey {
+  bottom: 12px;
+}
+@media (max-width: 1020px) {
+  .developerKey {
+    bottom: 14%;
+    left: 6px;
+    padding: 9px;
+  }
+  .developerKey span {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .fightSearch .gold {
+    font-size: 14px;
+    padding: 12px 10px;
+  }
+  .fightSearch input {
+    padding: 10px;
+  }
+  .fightSearch .gold svg {
+    display: none;
+  }
+  .fightSearch input::placeholder {
+    font-size: 13px;
+  }
+  .home .developerKey {
+    bottom: calc(13% + 3px);
+    padding: 5px;
+  }
+  .fight .developerKey {
+    bottom: 14%;
+    padding: 6px;
+  }
+  .mast nav {
+    gap: clamp(8px, 3vw, 16px);
+  }
+  .dock .run {
+    font-size: clamp(12px, 3.25vw, 16px);
+  }
+}
 .stage {
   position: relative;
   height: max(100svh, 630px);
@@ -752,11 +820,15 @@ dialog::backdrop {
   background: var(--surface);
   padding: 4px;
 }
-/* Let the archive use four columns on desktop and two rows on phones. */
+/* Keep the long Disagreements label readable on narrow displays. */
 @media (max-width: 630px) {
   .tabs:has(button:nth-child(4)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tabs button:first-child:last-child,
+  .tabs button:first-child:nth-last-child(5) {
+    grid-column: 1/-1;
   }
   .tabs:has(button:nth-child(4)) button {
     min-height: 44px;
@@ -1030,9 +1102,7 @@ th {
   .splash p {
     font-size: clamp(13px, 3.7vw, 20px);
   }
-  .start {
-    margin-top: 3.5svh;
-  }
+
   .home .duel {
     width: 99vw;
     bottom: 15%;

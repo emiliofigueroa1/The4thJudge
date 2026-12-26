@@ -1,6 +1,6 @@
 # The Apex
 
-Open **The Apex** from the arcade or visit `/apex` on the same local server. The pending count is refreshed when the arcade regains focus. Reload the lab after a new build.
+Open **Developer Key.command** in the project root. Select the key in the lower left of the archive and paste the value into **Unlock lab**. The session lasts four hours. Use **Lock lab** to exit and reload the lab after a new build. See [local access and key rotation](DEVELOPMENT.md#developer-access).
 
 ## Review workflow
 

@@ -88,14 +88,14 @@ export function Archive({ filter, setFilter, select }) {
       <Tabs labels={kinds} active={kind} onChange={(kind) => change({ kind })} />
       {kind === 'disagreement' && (
         <p className="note">
-          The model and the official decision picked different winners, or only one called a draw.
+          Our score and the official result differ. Choose a fight to compare them round by round.
         </p>
       )}
       <div className="filters">
         <input
           type="search"
           aria-label="Search fights"
-          placeholder="Name, event or Yan vs O’Malley"
+          placeholder="Fighter, matchup or event"
           value={q}
           maxLength={90}
           onChange={(e) => change({ q: e.target.value.replaceAll('’', "'") })}
@@ -114,7 +114,7 @@ export function Archive({ filter, setFilter, select }) {
         <p className="note">{error || 'Searching local fights…'}</p>
       ) : (
         <>
-          <div className="pager">
+          <div className="pager" aria-live="polite">
             <button disabled={!offset} onClick={() => change({ offset: offset - 10 })}>
               ← Prev
             </button>
@@ -235,14 +235,16 @@ export function Details({ fight }) {
 }
 export function Rankings({ year, setYear, division, setDivision, onSelect }) {
   const { data, error } = useData('year=' + year);
+  const latest = data?.latestYear || (year === 'latest' ? null : Number(year));
   return (
     <section className="rankings">
       <div className="heading">
         <h1>Elo rankings</h1>
         <div className="filters">
           <select value={year} onChange={(e) => setYear(e.target.value)} aria-label="Year">
-            {Array.from({ length: 15 }, (_, i) => (
-              <option key={i}>{2026 - i}</option>
+            <option value="latest">Latest</option>
+            {Array.from({ length: latest ? latest - 2011 : 0 }, (_, i) => (
+              <option key={i}>{latest - i}</option>
             ))}
           </select>
           <Division ranking value={division} onChange={setDivision} />
@@ -253,8 +255,8 @@ export function Rankings({ year, setYear, division, setDivision, onSelect }) {
       ) : (
         <>
           <p className="note">
-            Through {data.through} · Top 15 in each pool · Three rated fights required · Includes retired
-            fighters
+            Top 15 through {data.through}. Elo tracks results and opponent strength. Includes retired
+            fighters with at least three rated fights. Select a name for their fights.
           </p>
           <div className={'boards ' + (division ? 'single' : '')}>
             {(division ? [division] : ['ALL', ...divisions]).map((d) => {
@@ -265,11 +267,7 @@ export function Rankings({ year, setYear, division, setDivision, onSelect }) {
                   <h2>{d === 'ALL' ? 'Overall' : d}</h2>
                   {rows.length ? (
                     rows.map((r) => (
-                      <button
-                        key={r.rank}
-                        onClick={() => onSelect(r.name)}
-                        title="Find archived decisions"
-                      >
+                      <button key={r.rank} onClick={() => onSelect(r.name)} title="Find archived fights">
                         <small>{r.rank}</small>
                         <span>{r.name}</span>
                         <b>{r.rating.toFixed(1)}</b>
@@ -290,32 +288,24 @@ export function Rankings({ year, setYear, division, setDivision, onSelect }) {
 export function Guide() {
   return (
     <div className="desc">
-      <h3>Pick a fight</h3>
+      <h3>Find a fight</h3>
       <p>
-        Use the left and right arrows to switch featured replays, then press Enter. For more bouts, open
-        Fight archive and choose Decisions, Knockouts, Submissions or Disagreements. Search for one
-        fighter or type two names with “vs” between them.
+        Search for a name, an event or a matchup like Yan vs O’Malley. Leave the box empty to browse all
+        replays. Use the arrows to change the featured fight.
       </p>
-      <h3>Press Go</h3>
+      <h3>Compare the results</h3>
       <p>
-        The red and blue fighters are original arcade characters. Their moves illustrate the outcome of
-        each corner.
+        Play the arcade replay or open Fight stats. For decisions, we score each round out of 100.
+        Whoever wins more rounds gets our pick. A tied count means a draw.
       </p>
       <p>
-        On decisions, the model’s winning corner celebrates. Check the banner for agreement with the
-        official decision. Draws keep both characters standing. Finishes use the recorded winner and
-        method.
+        The characters illustrate the result, not the moves in the real fight. Knockouts and submissions
+        show the official winner.
       </p>
-      <h3>Fight details</h3>
+      <h3>Read the scorecard</h3>
       <p>
-        Select Deep Dive after the result or Fight details before the replay. Select a round to explore
-        scoring, strikes and grappling. Judges opens the available scorecards. Use Replay to run it again
-        or Escape to go back.
-      </p>
-      <h3>Rankings</h3>
-      <p>
-        Each yearly board uses the last available local Elo ratings through that year. Click a name to
-        search their decisions.
+        Choose a round to compare strikes and grappling. Open Judges for available scorecards.
+        Disagreements lists fights where our result differs from the official one.
       </p>
     </div>
   );
