@@ -45,9 +45,10 @@ function Sources() {
       </p>
       <h3>Fighter references and artwork</h3>
       <p>
-        Public replays use initials. A UFC source link opens the athlete or event page recorded for that
-        fighter. The listing can be from another event. The original rights holders retain their rights
-        in the photos on those pages. Arcade characters and scenes are illustrations, not fight footage.
+        Fighter profiles use career statistics. A UFC source link opens the athlete or event page
+        recorded for that fighter. The listing can be from another event. The original rights holders
+        retain their rights in the photos on those pages. Arcade characters and scenes are illustrations,
+        not fight footage.
       </p>
       <h3>Typefaces</h3>
       <p>
