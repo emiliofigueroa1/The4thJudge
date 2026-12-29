@@ -1,0 +1,514 @@
+.fighterDirectory,
+.careerFile {
+  margin: auto;
+  width: min(94vw, 1080px);
+  --panel: #0b1122f7;
+  --trim: #293651;
+  --body: #dbe3f4;
+}
+.careerFile {
+  width: min(94vw, 940px);
+}
+.shell:not(.club) :is(.fighterDirectory, .careerFile) {
+  padding-block: calc(var(--bar-height) + 36px);
+}
+.fileLabel,
+.rosterLabels,
+.careerRecord .fileLabel,
+.eloStrip small {
+  font: 600 12px/1.3 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.fileLabel {
+  color: var(--gold);
+}
+.rosterHead,
+.rosterCaption,
+.rosterFilters,
+.rosterFilters label,
+.directoryPager,
+.directoryFoot,
+.careerHead,
+.historyHead,
+.eloStrip,
+.recentForm,
+.mixTrack,
+.mixLegend,
+.mixLegend span {
+  display: flex;
+  align-items: center;
+}
+.rosterHead,
+.rosterCaption,
+.directoryPager,
+.directoryFoot,
+.careerHead,
+.historyHead {
+  justify-content: space-between;
+  gap: 12px;
+}
+.rosterHead {
+  margin-bottom: 20px;
+  align-items: end;
+}
+.rosterHead h1,
+.bioName {
+  font: 650 clamp(34px, 4vw, 52px) / 1.1 var(--buttons);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.rosterFilters {
+  gap: 10px;
+}
+.rosterFilters label,
+.rosterFilters select,
+.historyHead select {
+  border: 1px solid #455679;
+  background: #10182b;
+  border-radius: 3px;
+  min-height: 44px;
+  font: 500 14px system-ui;
+  padding: 0 12px;
+  color: var(--fg);
+}
+.rosterFilters label {
+  gap: 10px;
+  color: var(--azure);
+}
+.rosterFilters label:focus-within {
+  outline: 2px solid var(--aqua);
+}
+.rosterFilters input {
+  border: none;
+  background: transparent;
+  font: inherit;
+  outline: none;
+  color: var(--fg);
+  padding: 0;
+  min-height: 42px;
+  width: 215px;
+}
+.rosterFilters input::placeholder {
+  color: var(--muted);
+}
+.directorySheet,
+.careerHead,
+.careerSummary,
+.fightLog,
+.eloStrip {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.directorySheet {
+  border-top: 3px solid var(--gold);
+}
+.rosterCaption {
+  padding: 14px 20px;
+  background: #141d32;
+  color: var(--body);
+  font-size: 13px;
+}
+.rosterCaption > span:first-child {
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.rosterCaption > span:last-child {
+  text-align: right;
+}
+.rosterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) 0.34fr 0.75fr minmax(160px, 1fr) minmax(130px, 1fr) 16px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--trim);
+}
+.rosterRow > svg,
+.fightLine > svg {
+  color: var(--edge);
+  justify-self: end;
+}
+.rosterLabels {
+  font-size: 11px;
+  color: var(--muted);
+  padding-block: 11px;
+}
+a.rosterRow:is(:hover, :focus-visible),
+a.fightLine:is(:hover, :focus-visible) {
+  background: #192542;
+  box-shadow: inset 3px 0 var(--gold);
+}
+a:is(.rosterRow, .fightLine):is(:hover, :focus-visible) :is(strong, svg),
+.backToRoster:hover,
+.ufcSource:hover {
+  color: var(--gold);
+}
+.rosterName strong,
+.fightLine strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.rosterName small,
+.fightLine small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.appearances,
+.archiveRecord {
+  font: 600 15px var(--mono);
+}
+.appearances {
+  color: var(--body);
+}
+.archiveRecord small {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+.recentForm {
+  gap: 4px;
+}
+:is(.recentForm span, .fightLine b) {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 2px;
+  background: #22334c;
+  color: var(--body);
+  font: 700 12px var(--mono);
+}
+:is(.recentForm span, .fightLine b)[data-result='W'] {
+  color: var(--aqua);
+  background: #113634;
+}
+:is(.recentForm span, .fightLine b)[data-result='L'] {
+  color: var(--coral);
+  background: #3c1c2d;
+}
+.mixTrack {
+  gap: 2px;
+}
+.mixTrack span {
+  height: 9px;
+}
+[data-method='knockout'] {
+  background: var(--coral);
+}
+[data-method='submission'] {
+  background: var(--azure);
+}
+[data-method='decision'] {
+  background: var(--gold);
+}
+[data-method='other'] {
+  background: var(--edge);
+}
+.noWins,
+.directoryFoot,
+.directoryPager span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.directoryPager {
+  border-top: 1px solid var(--line);
+  padding: 5px 20px;
+}
+.directoryPager button,
+.emptyDirectory button,
+.ufcSource,
+.backToRoster {
+  min-height: 42px;
+  color: var(--azure);
+  font: 600 14px system-ui;
+}
+.directoryPager button:enabled:hover,
+.emptyDirectory button:hover {
+  color: var(--gold);
+}
+.directoryFoot {
+  margin-top: 15px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mixLegend {
+  gap: 13px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--body);
+}
+.mixLegend span {
+  gap: 6px;
+}
+.mixLegend i {
+  width: 9px;
+  height: 9px;
+}
+.emptyDirectory {
+  text-align: center;
+  padding: 32px;
+}
+.backToRoster {
+  display: inline-block;
+}
+.careerHead {
+  padding: 26px 30px;
+  border-top: 3px solid var(--gold);
+  background: linear-gradient(105deg, #0b1122 28%, #141e35f2), var(--panel);
+}
+.alias {
+  color: var(--aqua);
+  font: 600 19px var(--buttons);
+  margin-top: 4px;
+}
+.facts {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--body);
+}
+.ufcSource {
+  display: inline-block;
+  min-height: auto;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.careerRecord {
+  text-align: right;
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.careerRecord .archiveRecord {
+  display: block;
+  color: var(--fg);
+  font-size: clamp(28px, 3.6vw, 44px);
+  margin: 5px 0;
+}
+.careerRecord .archiveRecord small {
+  display: block;
+}
+.careerFile h2 {
+  font: 600 23px/1.2 var(--buttons);
+}
+.careerSummary {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  border-block: 0;
+}
+.careerSummary > div {
+  padding: 20px 30px;
+}
+.careerSummary > div + div {
+  border-left: 1px solid var(--line);
+}
+.careerSummary h2 {
+  margin-bottom: 16px;
+}
+.careerSummary .mixTrack span {
+  height: 14px;
+}
+.careerSummary .mixLegend {
+  margin-top: 12px;
+}
+.careerSummary small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.careerSummary .recentForm span {
+  width: 30px;
+  height: 30px;
+}
+.eloStrip {
+  padding: 16px 30px;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  background: #121c31;
+}
+.eloStrip small {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 3px;
+}
+.eloStrip span {
+  font: 13px var(--mono);
+  color: var(--gold);
+  margin-left: 4px;
+}
+.historyHead {
+  margin: 28px 0 14px;
+}
+.historyHead h2 span {
+  color: var(--gold);
+  font: 15px var(--mono);
+}
+.fightLine {
+  display: grid;
+  grid-template-columns: 30px 1.2fr 1fr 16px;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 20px;
+  font-size: 14px;
+}
+.fightLine + .fightLine {
+  border-top: 1px solid var(--trim);
+}
+@media (max-width: 920px) {
+  .rosterRow {
+    grid-template-columns: minmax(0, 1.2fr) 0.32fr 0.6fr 144px minmax(90px, 0.7fr) 16px;
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .rosterLabels {
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 780px) {
+  .rosterHead {
+    display: block;
+  }
+  .rosterFilters {
+    margin-top: 14px;
+  }
+  .rosterFilters label {
+    flex: 1;
+    min-width: 0;
+  }
+  .rosterFilters input {
+    width: 100%;
+    min-width: 0;
+  }
+  .rosterRow {
+    grid-template-columns: minmax(0, 1.1fr) 0.62fr 144px 14px;
+  }
+  .rosterRow > :nth-child(2),
+  .rosterRow > :nth-child(5),
+  .rosterCaption .mixLegend {
+    display: none;
+  }
+  .careerHead,
+  .careerSummary > div,
+  .eloStrip {
+    padding: 18px;
+  }
+  .careerSummary {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .historyHead select {
+    max-width: 50%;
+  }
+}
+@media (max-width: 550px) {
+  .rosterFilters {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rosterCaption,
+  .directoryPager {
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .directoryPager button {
+    font-size: 12px;
+  }
+  .rosterRow {
+    grid-template-columns: minmax(0, 1fr) auto 14px;
+    gap: 4px 9px;
+  }
+  .rosterRow .rosterName {
+    grid-row: 1/3;
+  }
+  .rosterLabels {
+    display: none;
+  }
+  .rosterRow > svg {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  .rosterRow .archiveRecord {
+    text-align: right;
+    font-size: 14px;
+  }
+  .rosterRow .recentForm {
+    justify-content: flex-end;
+    gap: 3px;
+  }
+  .rosterRow .recentForm span {
+    width: 20px;
+    height: 21px;
+    font-size: 11px;
+  }
+  .rosterName strong,
+  .fightLine strong {
+    font-size: 15px;
+  }
+  .careerHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .careerRecord {
+    text-align: left;
+    border-top: 1px solid var(--line);
+    width: 100%;
+    padding-top: 12px;
+  }
+  .careerSummary {
+    grid-template-columns: 1fr;
+  }
+  .careerSummary > div + div {
+    border: 0;
+    padding-top: 0;
+  }
+  .careerSummary h2 {
+    margin-bottom: 11px;
+  }
+  .careerFile h2 {
+    font-size: 19px;
+  }
+  .fightLine {
+    grid-template-columns: 25px 1fr 14px;
+    gap: 4px 9px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .fightLine > b {
+    align-self: start;
+    grid-row: 1/3;
+  }
+  .fightLine > svg {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  .historyHead {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .historyHead select {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+  .eloStrip {
+    gap: 12px 18px;
+  }
+}
+
+.mast:not(.publicMast) nav:has([href='/#fighters']) {
+  gap: clamp(10px, 2vw, 35px);
+}
+@media (max-width: 420px) {
+  .mast:not(.publicMast):has([href='/#fighters']) {
+    padding-inline: 6px;
+  }
+  .mast:not(.publicMast) nav:has([href='/#fighters']) > * {
+    font-size: 11px;
+  }
+}
