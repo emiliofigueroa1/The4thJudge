@@ -1,3 +1,5 @@
+import { profile, directory } from './profiles.mjs';
+import { publicCredit } from './credits.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -78,15 +80,23 @@ function list(db, params) {
     .all(...args, offset);
   return { items, total, offset };
 }
+function publicMedia() {
+  const info = path.join(root, 'arcade/media.json');
+  let media = {};
+  try {
+    media = JSON.parse(readFileSync(info, 'utf8')) ?? {};
+  } catch {
+    /* An optional country or source reference may be missing. */
+  }
+  return media;
+}
 function mediaFor(id, media) {
   const m = media[id] || {};
-  const local = path.join(root, 'arcade/portraits', id + '.png');
-  const photo = existsSync(local)
-    ? '/api/archive?photo=' + id
-    : /^https:\/\/ufc\.com\/images\/styles\//.test(m.photo)
-      ? m.photo
-      : null;
-  return { country: m.country || null, code: m.code || null, photo };
+  return {
+    country: m.country || null,
+    code: m.code || null,
+    ...publicCredit(id, m, path.join(root, 'arcade/portraits')),
+  };
 }
 const metrics = [
   'submission_attempts',
@@ -117,14 +127,7 @@ function fight(db, id, version, research) {
     .get(id);
   if (!f) return null;
   f.kind = f.decision ? 'decision' : f.method === 'Submission' ? 'submission' : 'knockout';
-  const info = path.join(root, 'arcade/media.json');
-  // A damaged optional portrait cache must not take down the fight record.
-  let media = {};
-  try {
-    media = JSON.parse(readFileSync(info, 'utf8')) ?? {};
-  } catch {
-    /* Initials are the fallback. */
-  }
+  const media = publicMedia();
   f.sides = db
     .prepare(
       `SELECT p.side,p.fighter_id id,x.name,p.result,
@@ -273,6 +276,11 @@ export function archive(params, { research = false } = {}) {
         .all()
         .map((r) => [r.key, r.value]),
     );
+    if (params.has('profile')) {
+      const media = publicMedia();
+      return profile(db, params.get('profile'), (id) => mediaFor(id, media));
+    }
+    if (params.has('directory')) return directory(db, params);
     if (params.has('id')) return fight(db, params.get('id'), meta.release_id, research);
     if (params.has('year')) {
       const year = params.get('year');
@@ -286,8 +294,8 @@ export function archive(params, { research = false } = {}) {
     return list(db, params);
   });
 }
-export function portrait(id) {
-  if (!/^[a-f0-9]{16}$/.test(id)) return null;
-  const file = path.join(root, 'arcade/portraits', id + '.png');
-  return existsSync(file) ? readFileSync(file) : null;
+
+// Keep the existing photo route closed, including requests for previously cached IDs.
+export function portrait() {
+  return null;
 }

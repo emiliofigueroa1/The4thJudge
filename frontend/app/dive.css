@@ -56,13 +56,6 @@ dialog.insights {
   flex-direction: row-reverse;
   text-align: right;
 }
-.bio img {
-  width: 92px;
-  height: 104px;
-  object-fit: cover;
-  object-position: center top;
-  align-self: flex-end;
-}
 .bio h3 {
   font-size: clamp(18px, 2.2vw, 28px);
   line-height: 1.1;
@@ -350,9 +343,6 @@ dialog.insights {
   min-width: 46px;
 }
 @media (max-width: 860px) {
-  .bio img {
-    display: none;
-  }
   .overview {
     grid-template-columns: 1fr;
   }

@@ -5,6 +5,7 @@ import { family, paint, duration } from '../lib/animation.mjs';
 import { flag, result, agreement, tally, technique, defaults, eventLabel, go } from '../lib/ui';
 import { Archive, Details, Rankings, Modal, Guide, useData } from './Panels';
 
+import { Fighters, Profile } from './Fighters';
 import { Icon, Masthead } from './Masthead';
 const reels = Object.values(defaults);
 const idle = { decision: true, kind: 'decision', division: '', verdict: { winner_side: 0 } };
@@ -85,25 +86,13 @@ function Title({ index, step, search }) {
   );
 }
 function Corner({ side, number }) {
-  const [failed, setFailed] = useState(false);
   return (
     <div className={'corner ' + (number === 1 ? 'red' : 'blue')}>
-      <div className="portrait">
-        {side.photo && !failed ? (
-          <img alt="" referrerPolicy="no-referrer" src={side.photo} onError={() => setFailed(true)} />
-        ) : (
-          <span>
-            {side.name
-              .split(' ')
-              .map((s) => s[0])
-              .slice(0, 2)
-              .join('')}
-          </span>
-        )}
-      </div>
       <div>
         <span className="label">{number === 1 ? 'Red' : 'Blue'} corner</span>
-        <h2>{side.name}</h2>
+        <h2>
+          <a href={'#fighter/' + side.id}>{side.name}</a>
+        </h2>
         <div className="record" title="UFC archive record through this event date">
           <span title={side.country}>{flag(side.code)}</span> UFC{' '}
           <strong>
@@ -272,6 +261,7 @@ export default function Arcade() {
   const [route, setRoute] = useState('home'),
     [panel, setPanel] = useState(null),
     [full, setFull] = useState(false);
+  const [roster, setRoster] = useState({ q: '', division: '', offset: 0 });
   const [filter, setFilter] = useState({ kind: 'all', q: '', division: '', offset: 0 });
   const [year, setYear] = useState('latest'),
     [division, setDivision] = useState('');
@@ -291,7 +281,11 @@ export default function Arcade() {
       const disagreements = hash === 'disagreements';
       if (disagreements) setFilter({ kind: 'disagreement', q: '', division: '', offset: 0 });
       setPanel(disagreements || hash === 'archive' ? { type: 'archive' } : null);
-      setRoute(hash === 'elo' || hash.startsWith('fight/') ? hash : 'home');
+      setRoute(
+        ['elo', 'fighters'].includes(hash) || /^(fight|fighter)\/[a-f0-9]{16}$/.test(hash)
+          ? hash
+          : 'home',
+      );
       window.scrollTo(0, 0);
     }
     setFull(Boolean(document.fullscreenEnabled));
@@ -312,7 +306,7 @@ export default function Arcade() {
     return () => window.removeEventListener('keydown', keys);
   }, [panel, home, index]);
   return (
-    <div className={'shell ' + (home ? 'home' : elo ? 'elo' : 'fight')}>
+    <div className={'shell ' + (home ? 'home' : route.startsWith('fight/') ? 'fight' : 'elo')}>
       <div className="arena" aria-hidden="true" />
       <Masthead section={route} onArchive={() => open('archive')}>
         <button aria-label="How it works" className="help" onClick={() => open('help')}>
@@ -336,6 +330,10 @@ export default function Arcade() {
       <main>
         {home ? (
           <Title index={index} step={step} search={search} />
+        ) : route === 'fighters' ? (
+          <Fighters filters={roster} change={setRoster} />
+        ) : route.startsWith('fighter/') ? (
+          <Profile key={route} id={route.slice(8)} />
         ) : elo ? (
           <Rankings {...{ year, setYear, division, setDivision }} onSelect={search} />
         ) : (
