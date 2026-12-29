@@ -55,6 +55,11 @@ export function Masthead({ section, onArchive, children }) {
         <a href="/#elo" aria-current={section === 'elo' ? 'page' : undefined}>
           <Icon name="trophy" /> <span>Rankings</span>
         </a>
+        {!lab && (
+          <a href="/#fighters" aria-current={section.startsWith('fighter') ? 'page' : undefined}>
+            Fighters
+          </a>
+        )}
         {lab ? (
           <a className="apexLink" href="/apex" aria-current="page">
             <Icon name="lab" />

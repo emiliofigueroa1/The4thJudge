@@ -1,3 +1,4 @@
+import { profile, directory } from './profiles.mjs';
 import { publicCredit } from './credits.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readFileSync } from 'node:fs';
@@ -79,6 +80,16 @@ function list(db, params) {
     .all(...args, offset);
   return { items, total, offset };
 }
+function publicMedia() {
+  const info = path.join(root, 'arcade/media.json');
+  let media = {};
+  try {
+    media = JSON.parse(readFileSync(info, 'utf8')) ?? {};
+  } catch {
+    /* An optional country or source reference may be missing. */
+  }
+  return media;
+}
 function mediaFor(id, media) {
   const m = media[id] || {};
   return {
@@ -116,14 +127,7 @@ function fight(db, id, version, research) {
     .get(id);
   if (!f) return null;
   f.kind = f.decision ? 'decision' : f.method === 'Submission' ? 'submission' : 'knockout';
-  const info = path.join(root, 'arcade/media.json');
-  // A damaged optional portrait cache must not take down the fight record.
-  let media = {};
-  try {
-    media = JSON.parse(readFileSync(info, 'utf8')) ?? {};
-  } catch {
-    /* Initials are the fallback. */
-  }
+  const media = publicMedia();
   f.sides = db
     .prepare(
       `SELECT p.side,p.fighter_id id,x.name,p.result,
@@ -272,6 +276,11 @@ export function archive(params, { research = false } = {}) {
         .all()
         .map((r) => [r.key, r.value]),
     );
+    if (params.has('profile')) {
+      const media = publicMedia();
+      return profile(db, params.get('profile'), (id) => mediaFor(id, media));
+    }
+    if (params.has('directory')) return directory(db, params);
     if (params.has('id')) return fight(db, params.get('id'), meta.release_id, research);
     if (params.has('year')) {
       const year = params.get('year');

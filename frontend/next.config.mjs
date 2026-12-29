@@ -13,7 +13,7 @@ export default {
           {
             key: 'Content-Security-Policy',
             value:
-              "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; img-src 'self' data: https://ufc.com/images/styles/ https://www.ufc.com/images/styles/; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" +
+              "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" +
               (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
           },
         ],
