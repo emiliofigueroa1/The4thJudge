@@ -197,14 +197,32 @@
     padding-inline: 4px;
   }
 }
-@media (max-width: 460px) {
+/* Keep both new links visible on phones when the full archive nav is present. */
+@media (max-width: 535px) {
+  .shell:has(.mast:not(.publicMast) .topFightsLink) {
+    --bar-height: 92px;
+  }
   .mast:not(.publicMast):has(.topFightsLink) {
-    padding-inline: 6px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 48px 44px;
+    padding-inline: 12px;
+    gap: 0;
   }
   .mast:not(.publicMast):has(.topFightsLink) nav {
-    gap: 2vw;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    justify-content: space-between;
   }
   .mast:not(.publicMast):has(.topFightsLink) nav > * {
-    font-size: 11px;
+    font-size: 13px;
+  }
+  .mast:not(.publicMast) .topFightsLink {
+    margin-right: 12px;
+    font-size: 14px;
+  }
+  .shell:has(.mast:not(.publicMast) .topFightsLink) :is(.stage, .rankings) {
+    padding-top: calc(var(--bar-height) + 14px);
   }
 }

@@ -16,12 +16,8 @@ import {
 
 const number = (v) => (v == null ? '‒' : v.toFixed(2));
 function Profile({ fighter: s, winner, model }) {
-  const [missing, setMissing] = useState(false);
   return (
     <div className={'bio side' + s.side}>
-      {s.photo && !missing && (
-        <img src={s.photo} alt="" referrerPolicy="no-referrer" onError={() => setMissing(true)} />
-      )}
       <div>
         <small>
           {winner === s.side ? (
@@ -37,7 +33,9 @@ function Profile({ fighter: s, winner, model }) {
             'Blue corner'
           )}
         </small>
-        <h3>{s.name}</h3>
+        <h3>
+          <a href={'#fighter/' + s.id}>{s.name}</a>
+        </h3>
         <span title="UFC record through this event">
           {flag(s.code)} UFC {[s.w, s.l, s.d].join('–')}
           {s.nc ? ' · ' + s.nc + ' NC' : ''}
