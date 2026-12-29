@@ -23,6 +23,9 @@ On macOS, after installing dependencies and supplying the snapshot, double-click
 
 ## What the screen reads
 
+Use **Top fights** in the header or open `/#top-fights` for up to five replays over seven UTC calendar days. A replay needs five counted views to rank. Without qualifying view data, the page offers unranked featured replays. The standalone checkout reads existing aggregate view counts when available.
+
+
 The existing Java engine produces the scores and Elo history. The Next.js App Router serves a React client and a read-only GET route at `/api/archive`. It uses Node SQLite in read-only mode. It does not run the scoring engine, scrape sites, change the snapshot or require a separate Python server. The database stays outside the public folder.
 
 - `?kind=decision&q=Yan&division=Bantamweight&offset=0` returns up to ten fights and the total. Use `?kind=disagreement` for the subset of decisions where the final results differ. Open `/#disagreements` for that view directly. The combined view uses `all`. Other categories are `knockout` and `submission`. These cover 8,799 fights in the checked snapshot. Other methods such as disqualifications are outside the replay categories.

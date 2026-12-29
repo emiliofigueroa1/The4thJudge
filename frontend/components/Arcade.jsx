@@ -6,6 +6,7 @@ import { flag, result, agreement, tally, technique, defaults, eventLabel, go } f
 import { Archive, Details, Rankings, Modal, Guide, useData } from './Panels';
 
 import { Fighters, Profile } from './Fighters';
+import { ReplayMenu, TopFightsLink, TopFights } from './ReplayMenu';
 import { Icon, Masthead } from './Masthead';
 const reels = Object.values(defaults);
 const idle = { decision: true, kind: 'decision', division: '', verdict: { winner_side: 0 } };
@@ -282,7 +283,7 @@ export default function Arcade() {
       if (disagreements) setFilter({ kind: 'disagreement', q: '', division: '', offset: 0 });
       setPanel(disagreements || hash === 'archive' ? { type: 'archive' } : null);
       setRoute(
-        ['elo', 'fighters'].includes(hash) || /^(fight|fighter)\/[a-f0-9]{16}$/.test(hash)
+        ['elo', 'fighters', 'top-fights'].includes(hash) || /^(fight|fighter)\/[a-f0-9]{16}$/.test(hash)
           ? hash
           : 'home',
       );
@@ -309,23 +310,22 @@ export default function Arcade() {
     <div className={'shell ' + (home ? 'home' : route.startsWith('fight/') ? 'fight' : 'elo')}>
       <div className="arena" aria-hidden="true" />
       <Masthead section={route} onArchive={() => open('archive')}>
-        <button aria-label="How it works" className="help" onClick={() => open('help')}>
-          ?
-        </button>
-        {full && (
-          <button
-            className="expand"
-            aria-label="Toggle fullscreen"
-            onClick={() => {
-              (document.fullscreenElement
-                ? document.exitFullscreen()
-                : document.documentElement.requestFullscreen()
-              ).catch(() => setFull(false));
-            }}
-          >
-            <Icon name="expand" />
-          </button>
-        )}
+        <TopFightsLink active={route === 'top-fights'} />
+        <ReplayMenu>
+          <button onClick={() => open('help')}>How it works</button>
+          {full && (
+            <button
+              onClick={() => {
+                (document.fullscreenElement
+                  ? document.exitFullscreen()
+                  : document.documentElement.requestFullscreen()
+                ).catch(() => setFull(false));
+              }}
+            >
+              Toggle fullscreen
+            </button>
+          )}
+        </ReplayMenu>
       </Masthead>
       <main>
         {home ? (
@@ -334,6 +334,8 @@ export default function Arcade() {
           <Fighters filters={roster} change={setRoster} />
         ) : route.startsWith('fighter/') ? (
           <Profile key={route} id={route.slice(8)} />
+        ) : route === 'top-fights' ? (
+          <TopFights archive={() => search('')} />
         ) : elo ? (
           <Rankings {...{ year, setYear, division, setDivision }} onSelect={search} />
         ) : (

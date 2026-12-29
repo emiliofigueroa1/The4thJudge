@@ -1,0 +1,228 @@
+.replayMenu {
+  position: relative;
+}
+.mast .tools .moreTrigger {
+  width: 42px;
+  height: 42px;
+  font-size: 22px;
+  border: 1px solid #394863;
+  border-radius: 3px;
+}
+.mast .tools .moreTrigger[aria-expanded='true'] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.replaySheet {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(240px, calc(100vw - 24px));
+  max-height: calc(100svh - 86px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 10;
+  border: 1px solid #41516c;
+  border-top: 3px solid var(--gold);
+  background: #0c1426;
+  text-align: left;
+  padding: 8px 14px;
+  box-shadow: 0 18px 50px #030712b0;
+}
+.mast .tools .replaySheet :is(button, a) {
+  display: flex;
+  width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 40px;
+  align-items: center;
+  text-align: left;
+  line-height: 1.4;
+  justify-content: flex-start;
+  color: var(--fg);
+  padding: 8px 3px;
+  font-size: 14px;
+}
+.mast .tools .replaySheet :is(a, button):hover {
+  color: var(--aqua);
+  background: #152139;
+}
+.mast .tools .menuExtras :is(a, button) {
+  font-size: 13px;
+  color: #d1dbed;
+}
+.shell .mast:has(.replaySheet) {
+  z-index: 50;
+}
+@media (max-width: 400px) {
+  .mast .tools .moreTrigger {
+    width: 33px;
+    height: 36px;
+    font-size: 18px;
+  }
+  .mast .tools:has(.replayMenu) {
+    gap: 5px;
+  }
+}
+
+.mast .tools .topFightsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 13px;
+  margin-inline-end: 8px;
+}
+.mast .tools .topFightsLink svg {
+  font-size: 16px;
+  color: var(--aqua);
+}
+.mast .tools .topFightsLink[aria-current] {
+  color: var(--gold);
+}
+.topPage {
+  width: min(92vw, 740px);
+  margin: auto;
+}
+.shell:not(.club) .topPage {
+  padding-block: calc(var(--bar-height) + 40px);
+}
+.topPanel {
+  padding: clamp(16px, 3vw, 32px);
+  background: #090f21f7;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--aqua);
+  box-shadow: var(--shadow);
+}
+.topPanel > small {
+  font: 600 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--aqua);
+}
+.topPanel h1 {
+  margin: 6px 0 14px;
+  font: 650 clamp(32px, 5vw, 46px) / 1.1 var(--buttons);
+}
+.topPanel h2 {
+  margin: 28px 0 10px;
+  font: 600 21px var(--buttons);
+}
+.topPanel p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.topPanel p button {
+  color: var(--gold);
+  text-decoration: underline;
+}
+.topPanel :is(ul, ol) {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.topPanel li a {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.2vw, 25px);
+  padding: 16px 6px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 650;
+}
+.topPanel li a:is(:hover, :focus-visible) {
+  background: #18213b;
+  color: var(--gold);
+}
+.topPanel li b {
+  font: 600 clamp(19px, 3.2vw, 26px) var(--mono);
+  color: var(--muted);
+}
+.topPanel li:first-child b {
+  color: var(--gold);
+}
+.topPanel li i {
+  font: 600 0.8em var(--buttons);
+  color: var(--muted);
+  margin: 0 3px;
+}
+.topPanel li small {
+  display: block;
+  color: var(--muted);
+  font: 12px var(--mono);
+  margin-top: 5px;
+}
+.topPanel li svg {
+  margin-left: auto;
+  color: var(--gold);
+}
+.topFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+.topFooter p {
+  flex: 1 1 235px;
+  font-size: 12px;
+}
+.topFooter .gold {
+  font-size: 16px;
+  padding: 11px 16px;
+}
+@media (min-width: 761px) and (max-width: 1340px) {
+  .mast .tools .topFightsLink svg {
+    display: none;
+  }
+  .publicMast .tools .dailyMail > span + span {
+    display: none;
+  }
+  .publicMast.mast {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+@media (max-width: 535px) {
+  .mast .tools .topFightsLink {
+    font-size: 12px;
+    margin-right: 0;
+  }
+  .mast .tools .topFightsLink svg,
+  .publicMast .tools .dailyMail > span + span {
+    display: none;
+  }
+  .mast .tools .dailyMail {
+    min-height: 40px;
+    padding-inline: 4px;
+  }
+}
+/* Keep both new links visible on phones when the full archive nav is present. */
+@media (max-width: 535px) {
+  .shell:has(.mast:not(.publicMast) .topFightsLink) {
+    --bar-height: 92px;
+  }
+  .mast:not(.publicMast):has(.topFightsLink) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 48px 44px;
+    padding-inline: 12px;
+    gap: 0;
+  }
+  .mast:not(.publicMast):has(.topFightsLink) nav {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+    justify-content: space-between;
+  }
+  .mast:not(.publicMast):has(.topFightsLink) nav > * {
+    font-size: 13px;
+  }
+  .mast:not(.publicMast) .topFightsLink {
+    margin-right: 12px;
+    font-size: 14px;
+  }
+  .shell:has(.mast:not(.publicMast) .topFightsLink) :is(.stage, .rankings) {
+    padding-top: calc(var(--bar-height) + 14px);
+  }
+}
