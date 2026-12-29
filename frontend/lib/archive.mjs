@@ -1,3 +1,4 @@
+import { publicCredit } from './credits.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -80,13 +81,11 @@ function list(db, params) {
 }
 function mediaFor(id, media) {
   const m = media[id] || {};
-  const local = path.join(root, 'arcade/portraits', id + '.png');
-  const photo = existsSync(local)
-    ? '/api/archive?photo=' + id
-    : /^https:\/\/ufc\.com\/images\/styles\//.test(m.photo)
-      ? m.photo
-      : null;
-  return { country: m.country || null, code: m.code || null, photo };
+  return {
+    country: m.country || null,
+    code: m.code || null,
+    ...publicCredit(id, m, path.join(root, 'arcade/portraits')),
+  };
 }
 const metrics = [
   'submission_attempts',
@@ -286,8 +285,8 @@ export function archive(params, { research = false } = {}) {
     return list(db, params);
   });
 }
-export function portrait(id) {
-  if (!/^[a-f0-9]{16}$/.test(id)) return null;
-  const file = path.join(root, 'arcade/portraits', id + '.png');
-  return existsSync(file) ? readFileSync(file) : null;
+
+// Keep the existing photo route closed, including requests for previously cached IDs.
+export function portrait() {
+  return null;
 }

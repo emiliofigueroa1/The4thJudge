@@ -104,6 +104,11 @@ function Corner({ side, number }) {
       <div>
         <span className="label">{number === 1 ? 'Red' : 'Blue'} corner</span>
         <h2>{side.name}</h2>
+        {side.photoSource && (
+          <a href={side.photoSource} target="_blank" rel="noreferrer">
+            Source · UFC ↗
+          </a>
+        )}
         <div className="record" title="UFC archive record through this event date">
           <span title={side.country}>{flag(side.code)}</span> UFC{' '}
           <strong>

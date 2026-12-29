@@ -13,9 +13,9 @@ for bin in "$APP_PYTHON" "$FEED_PYTHON" "$NODE"; do
 done
 "$FEED_PYTHON" -c 'import bs4'
 echo "Offline tests with synthetic data"
-"$APP_PYTHON" -m unittest -v api.test_api tests.test_checkout tests.test_contracts tests.test_official_agent tests.test_engine warehouse.check.test_projection
+"$APP_PYTHON" -m unittest -v api.test_api tests.test_checkout tests.test_credit_index tests.test_contracts tests.test_official_agent tests.test_engine warehouse.check.test_projection
 "$FEED_PYTHON" -m unittest -v tests.test_mma_agent tests.test_direct_rounds
-(cd frontend; "$NODE" --test tests/developer.test.mjs tests/display.test.mjs)
+(cd frontend; "$NODE" --test tests/credits.test.mjs tests/developer.test.mjs tests/display.test.mjs)
 if [[ "${1:-}" == "--fixtures" ]]; then exit 0; fi
 [[ -s runtime/serving.sqlite ]] || { echo "No local release. See docs/DEVELOPMENT.md." >&2; exit 1; }
 echo "Historical archive, lab and rebuild checks"
