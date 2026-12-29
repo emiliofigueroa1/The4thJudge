@@ -5,6 +5,7 @@ import { family, paint, duration } from '../lib/animation.mjs';
 import { flag, result, agreement, tally, technique, defaults, eventLabel, go } from '../lib/ui';
 import { Archive, Details, Rankings, Modal, Guide, useData } from './Panels';
 
+import { ReplayMenu } from './ReplayMenu';
 import { Icon, Masthead } from './Masthead';
 const reels = Object.values(defaults);
 const idle = { decision: true, kind: 'decision', division: '', verdict: { winner_side: 0 } };
@@ -315,23 +316,21 @@ export default function Arcade() {
     <div className={'shell ' + (home ? 'home' : elo ? 'elo' : 'fight')}>
       <div className="arena" aria-hidden="true" />
       <Masthead section={route} onArchive={() => open('archive')}>
-        <button aria-label="How it works" className="help" onClick={() => open('help')}>
-          ?
-        </button>
-        {full && (
-          <button
-            className="expand"
-            aria-label="Toggle fullscreen"
-            onClick={() => {
-              (document.fullscreenElement
-                ? document.exitFullscreen()
-                : document.documentElement.requestFullscreen()
-              ).catch(() => setFull(false));
-            }}
-          >
-            <Icon name="expand" />
-          </button>
-        )}
+        <ReplayMenu archive={() => open('archive')}>
+          <button onClick={() => open('help')}>How it works</button>
+          {full && (
+            <button
+              onClick={() => {
+                (document.fullscreenElement
+                  ? document.exitFullscreen()
+                  : document.documentElement.requestFullscreen()
+                ).catch(() => setFull(false));
+              }}
+            >
+              Toggle fullscreen
+            </button>
+          )}
+        </ReplayMenu>
       </Masthead>
       <main>
         {home ? (
