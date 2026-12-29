@@ -1,0 +1,230 @@
+.siteLinks,
+.cookieAsk,
+.siteInfo {
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+  color: #dce2f1;
+  text-align: left;
+}
+.siteLinks {
+  display: flex;
+  gap: 4px 22px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  background: #090e1b;
+  border-top: 1px solid #2a3349;
+  font-size: 13px;
+}
+.siteLinks span {
+  color: #acb6cf;
+}
+.siteLinks button,
+.infoText,
+.infoBody a {
+  color: #9fede0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.siteLinks button {
+  padding: 9px 0;
+}
+.siteLinks button:hover,
+.infoText:hover,
+.infoBody a:hover {
+  color: white;
+}
+.cookieAsk {
+  background: #10192a;
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(880px, calc(100% - 24px));
+  padding: 15px 20px;
+  border: 1px solid #576984;
+  box-shadow: 0 10px 42px #0009;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-height: 48svh;
+  overflow: auto;
+}
+body:has(.cookieAsk) {
+  padding-bottom: 165px;
+}
+.cookieAsk b {
+  color: var(--gold);
+  font: 600 20px/1.2 var(--buttons);
+}
+.cookieAsk p {
+  margin-top: 4px;
+}
+.infoOptions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.infoOptions button {
+  padding: 10px 14px;
+  min-height: 44px;
+  border: 1px solid #8394ae;
+  background: #19253b;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+  flex: 1;
+  white-space: nowrap;
+}
+.infoOptions button:hover,
+.infoOptions button[aria-pressed='true'] {
+  border-color: var(--aqua);
+  color: var(--aqua);
+  background: #112b31;
+}
+.cookieAsk [role='alert'],
+.siteInfo [role='alert'] {
+  color: #ffabad;
+}
+dialog.siteInfo {
+  width: min(640px, calc(100vw - 24px));
+  max-width: none;
+  height: auto;
+  max-height: 88svh;
+  padding: 0;
+  border: 1px solid #526683;
+  border-top: 3px solid var(--gold);
+  margin: auto;
+  background: #0f1828;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 20px 80px #0008;
+}
+.siteInfo::backdrop {
+  background: #030812ce;
+  backdrop-filter: blur(4px);
+}
+.infoInner {
+  max-height: 86svh;
+  display: flex;
+  flex-direction: column;
+}
+.siteInfo header,
+.siteInfo nav {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 24px;
+}
+.siteInfo header {
+  justify-content: space-between;
+  padding-top: 15px;
+}
+.siteInfo header h2 {
+  font: 650 30px/1.2 var(--buttons);
+  color: white;
+}
+.siteInfo header button {
+  width: 44px;
+  height: 44px;
+  font-size: 29px;
+}
+.siteInfo nav {
+  gap: 18px;
+  border-bottom: 1px solid #36435b;
+}
+.siteInfo nav button {
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b3bdd1;
+  border-bottom: 3px solid transparent;
+}
+.siteInfo nav [aria-current] {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.infoBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 26px 26px;
+  font-size: 15px;
+}
+.infoBody h3 {
+  font-size: 16px;
+  margin: 21px 0 5px;
+  color: white;
+}
+.infoBody h3:first-child {
+  margin-top: 0;
+}
+.infoBody p + p,
+.infoBody .infoOptions {
+  margin-top: 12px;
+}
+.infoBody .infoOptions + p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.infoContact {
+  border-top: 1px solid #36435b;
+  margin-top: 22px;
+  padding-top: 18px;
+}
+@media (max-width: 700px) {
+  .siteLinks {
+    gap: 2px 14px;
+    font-size: 12px;
+  }
+  .siteLinks span {
+    width: 100%;
+    text-align: center;
+  }
+  .cookieAsk {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+    font-size: 13px;
+    bottom: max(env(safe-area-inset-bottom), 8px);
+  }
+  body:has(.cookieAsk) {
+    padding-bottom: 250px;
+  }
+  .siteInfo header,
+  .siteInfo nav {
+    padding-inline: 14px;
+  }
+  .siteInfo nav {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .siteInfo nav button {
+    font-size: 12px;
+  }
+  .infoBody {
+    padding: 16px;
+    font-size: 14px;
+  }
+  .infoOptions button {
+    padding: 8px 5px;
+    font-size: 13px;
+    white-space: normal;
+  }
+}
+body:has(.cookieAsk) .intro .splash .duel {
+  bottom: max(132px, 14svh);
+}
+@media (max-width: 700px) {
+  body:has(.cookieAsk) .intro .splash .duel {
+    bottom: 196px;
+    max-width: min(76vw, 39svh);
+  }
+  body:has(.cookieAsk) .intro .poster {
+    top: 14%;
+  }
+}
