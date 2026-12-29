@@ -16,7 +16,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  width: min(342px, calc(100vw - 24px));
+  width: min(240px, calc(100vw - 24px));
   max-height: calc(100svh - 86px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -25,36 +25,8 @@
   border-top: 3px solid var(--gold);
   background: #0c1426;
   text-align: left;
-  padding: 17px 18px 10px;
+  padding: 8px 14px;
   box-shadow: 0 18px 50px #030712b0;
-}
-.replayHeading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.replayHeading strong {
-  font: 600 25px var(--buttons);
-  color: white;
-}
-.replayHeading span {
-  font: 12px var(--mono);
-  color: var(--aqua);
-}
-.replaySheet p {
-  color: var(--muted);
-  font: 13px/1.5 system-ui;
-  margin: 5px 0 12px;
-}
-.replaySheet .rankWait {
-  padding: 12px;
-  background: #151f35;
-  border-left: 2px solid var(--azure);
-}
-.replaySheet ol {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .mast .tools .replaySheet :is(button, a) {
   display: flex;
@@ -70,38 +42,9 @@
   padding: 8px 3px;
   font-size: 14px;
 }
-.mast .tools .replaySheet li a {
-  gap: 13px;
-  padding: 10px 3px;
-  border-top: 1px solid var(--line);
-}
-.replaySheet li b {
-  font: 14px var(--mono);
-  color: var(--gold);
-}
-.replaySheet li small {
-  display: block;
-  font: 11px var(--mono);
-  color: var(--muted);
-  margin-top: 3px;
-}
-.replaySheet li i {
-  margin-left: auto;
-  color: var(--gold);
-  font: 21px var(--mono);
-}
-.mast .tools .replaySheet .viewAll {
-  justify-content: space-between;
-  color: var(--gold);
-}
 .mast .tools .replaySheet :is(a, button):hover {
   color: var(--aqua);
   background: #152139;
-}
-.menuExtras {
-  margin-top: 6px;
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
 }
 .mast .tools .menuExtras :is(a, button) {
   font-size: 13px;
@@ -118,5 +61,150 @@
   }
   .mast .tools:has(.replayMenu) {
     gap: 5px;
+  }
+}
+
+.mast .tools .topFightsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 13px;
+  margin-inline-end: 8px;
+}
+.mast .tools .topFightsLink svg {
+  font-size: 16px;
+  color: var(--aqua);
+}
+.mast .tools .topFightsLink[aria-current] {
+  color: var(--gold);
+}
+.topPage {
+  width: min(92vw, 740px);
+  margin: auto;
+}
+.shell:not(.club) .topPage {
+  padding-block: calc(var(--bar-height) + 40px);
+}
+.topPanel {
+  padding: clamp(16px, 3vw, 32px);
+  background: #090f21f7;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--aqua);
+  box-shadow: var(--shadow);
+}
+.topPanel > small {
+  font: 600 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--aqua);
+}
+.topPanel h1 {
+  margin: 6px 0 14px;
+  font: 650 clamp(32px, 5vw, 46px) / 1.1 var(--buttons);
+}
+.topPanel h2 {
+  margin: 28px 0 10px;
+  font: 600 21px var(--buttons);
+}
+.topPanel p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.topPanel p button {
+  color: var(--gold);
+  text-decoration: underline;
+}
+.topPanel :is(ul, ol) {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+.topPanel li a {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.2vw, 25px);
+  padding: 16px 6px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 650;
+}
+.topPanel li a:is(:hover, :focus-visible) {
+  background: #18213b;
+  color: var(--gold);
+}
+.topPanel li b {
+  font: 600 clamp(19px, 3.2vw, 26px) var(--mono);
+  color: var(--muted);
+}
+.topPanel li:first-child b {
+  color: var(--gold);
+}
+.topPanel li i {
+  font: 600 0.8em var(--buttons);
+  color: var(--muted);
+  margin: 0 3px;
+}
+.topPanel li small {
+  display: block;
+  color: var(--muted);
+  font: 12px var(--mono);
+  margin-top: 5px;
+}
+.topPanel li svg {
+  margin-left: auto;
+  color: var(--gold);
+}
+.topFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+.topFooter p {
+  flex: 1 1 235px;
+  font-size: 12px;
+}
+.topFooter .gold {
+  font-size: 16px;
+  padding: 11px 16px;
+}
+@media (min-width: 761px) and (max-width: 1340px) {
+  .mast .tools .topFightsLink svg {
+    display: none;
+  }
+  .publicMast .tools .dailyMail > span + span {
+    display: none;
+  }
+  .publicMast.mast {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+@media (max-width: 535px) {
+  .mast .tools .topFightsLink {
+    font-size: 12px;
+    margin-right: 0;
+  }
+  .mast .tools .topFightsLink svg,
+  .publicMast .tools .dailyMail > span + span {
+    display: none;
+  }
+  .mast .tools .dailyMail {
+    min-height: 40px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 460px) {
+  .mast:not(.publicMast):has(.topFightsLink) {
+    padding-inline: 6px;
+  }
+  .mast:not(.publicMast):has(.topFightsLink) nav {
+    gap: 2vw;
+  }
+  .mast:not(.publicMast):has(.topFightsLink) nav > * {
+    font-size: 11px;
   }
 }

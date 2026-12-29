@@ -5,7 +5,7 @@ import { family, paint, duration } from '../lib/animation.mjs';
 import { flag, result, agreement, tally, technique, defaults, eventLabel, go } from '../lib/ui';
 import { Archive, Details, Rankings, Modal, Guide, useData } from './Panels';
 
-import { ReplayMenu } from './ReplayMenu';
+import { ReplayMenu, TopFightsLink, TopFights } from './ReplayMenu';
 import { Icon, Masthead } from './Masthead';
 const reels = Object.values(defaults);
 const idle = { decision: true, kind: 'decision', division: '', verdict: { winner_side: 0 } };
@@ -292,7 +292,7 @@ export default function Arcade() {
       const disagreements = hash === 'disagreements';
       if (disagreements) setFilter({ kind: 'disagreement', q: '', division: '', offset: 0 });
       setPanel(disagreements || hash === 'archive' ? { type: 'archive' } : null);
-      setRoute(hash === 'elo' || hash.startsWith('fight/') ? hash : 'home');
+      setRoute(hash === 'top-fights' || hash === 'elo' || hash.startsWith('fight/') ? hash : 'home');
       window.scrollTo(0, 0);
     }
     setFull(Boolean(document.fullscreenEnabled));
@@ -313,10 +313,11 @@ export default function Arcade() {
     return () => window.removeEventListener('keydown', keys);
   }, [panel, home, index]);
   return (
-    <div className={'shell ' + (home ? 'home' : elo ? 'elo' : 'fight')}>
+    <div className={'shell ' + (home ? 'home' : elo || route === 'top-fights' ? 'elo' : 'fight')}>
       <div className="arena" aria-hidden="true" />
       <Masthead section={route} onArchive={() => open('archive')}>
-        <ReplayMenu archive={() => open('archive')}>
+        <TopFightsLink active={route === 'top-fights'} />
+        <ReplayMenu>
           <button onClick={() => open('help')}>How it works</button>
           {full && (
             <button
@@ -335,6 +336,8 @@ export default function Arcade() {
       <main>
         {home ? (
           <Title index={index} step={step} search={search} />
+        ) : route === 'top-fights' ? (
+          <TopFights archive={() => search('')} />
         ) : elo ? (
           <Rankings {...{ year, setYear, division, setDivision }} onSelect={search} />
         ) : (
