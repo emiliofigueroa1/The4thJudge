@@ -12,6 +12,7 @@ import {
   values,
   scores,
   biggestGap,
+  strikeRounds,
 } from '../lib/analytics.mjs';
 
 const number = (v) => (v == null ? '‒' : v.toFixed(2));
@@ -120,8 +121,38 @@ function RoundStrip({ f, n, select }) {
   );
 }
 
-function StrikeMap({ pair, byPosition, setPosition }) {
-  const groups = byPosition ? positions : targets;
+function RoundStrikes({ fight }) {
+  return (
+    <div className="strikeRounds">
+      <div className="strikeKey">
+        {fight.sides.map((s) => (
+          <span key={s.side} className={'side' + s.side}>
+            {s.name}
+          </span>
+        ))}
+      </div>
+      {strikeRounds(fight).map(([red, blue], i) => (
+        <div key={i} className="strikeRound">
+          <b className="side1">{red.count ?? '—'}</b>
+          <span aria-hidden="true">
+            <i style={{ width: red.percent + '%' }} />
+          </span>
+          <strong>R{i + 1}</strong>
+          <span aria-hidden="true">
+            <i style={{ width: blue.percent + '%' }} />
+          </span>
+          <b className="side2">{blue.count ?? '—'}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function StrikeMap({ fight, n, pair, view, setView }) {
+  const full = !n && fight.end_round > 1;
+  const labels = full ? ['Rounds', 'Target', 'Position'] : ['Target', 'Position'];
+  const active = labels.includes(view) ? view : 'Target';
+  const groups = active === 'Position' ? positions : targets;
   const paths = Object.keys(groups);
   const totals = pair.map((x) => x.significant_landed);
   return (
@@ -129,46 +160,50 @@ function StrikeMap({ pair, byPosition, setPosition }) {
       <div className="cap">
         <h3>Strike map</h3>
         <div className="switcher">
-          {['Target', 'Position'].map((label, i) => (
-            <button key={label} aria-pressed={byPosition === !!i} onClick={() => setPosition(!!i)}>
+          {labels.map((label) => (
+            <button key={label} aria-pressed={active === label} onClick={() => setView(label)}>
               {label}
             </button>
           ))}
         </div>
       </div>
       <p>Significant strikes landed</p>
-      <div className="network">
-        <svg aria-hidden="true" viewBox="0 0 400 180" preserveAspectRatio="none">
-          {pair.map((row, i) =>
-            paths.map((key, j) => {
-              const v = row[key + '_landed'];
-              return (
-                <path
-                  key={i + key}
-                  transform={i ? 'translate(400 0) scale(-1 1)' : undefined}
-                  d={'M35 90 C92 90 69 ' + (30 + 60 * j) + ' 137 ' + (30 + 60 * j)}
-                  fill="none"
-                  stroke={i ? 'var(--azure)' : 'var(--coral)'}
-                  opacity={v ? 0.75 : 0.2}
-                  strokeWidth={v && totals[i] ? 2 + (12 * v) / totals[i] : 1}
-                  strokeDasharray={v ? undefined : '4 4'}
-                />
-              );
-            }),
-          )}
-        </svg>
-        <strong className="node side1">{totals[0] ?? '‒'}</strong>
-        <div>
-          {paths.map((k) => (
-            <div className="branch" key={k}>
-              <b className="side1">{pair[0][k + '_landed'] ?? '‒'}</b>
-              {groups[k]}
-              <b className="side2">{pair[1][k + '_landed'] ?? '‒'}</b>
-            </div>
-          ))}
+      {active === 'Rounds' ? (
+        <RoundStrikes fight={fight} />
+      ) : (
+        <div className="network">
+          <svg aria-hidden="true" viewBox="0 0 400 180" preserveAspectRatio="none">
+            {pair.map((row, i) =>
+              paths.map((key, j) => {
+                const v = row[key + '_landed'];
+                return (
+                  <path
+                    key={i + key}
+                    transform={i ? 'translate(400 0) scale(-1 1)' : undefined}
+                    d={'M35 90 C92 90 69 ' + (30 + 60 * j) + ' 137 ' + (30 + 60 * j)}
+                    fill="none"
+                    stroke={i ? 'var(--azure)' : 'var(--coral)'}
+                    opacity={v ? 0.75 : 0.2}
+                    strokeWidth={v && totals[i] ? 2 + (12 * v) / totals[i] : 1}
+                    strokeDasharray={v ? undefined : '4 4'}
+                  />
+                );
+              }),
+            )}
+          </svg>
+          <strong className="node side1">{totals[0] ?? '‒'}</strong>
+          <div>
+            {paths.map((k) => (
+              <div className="branch" key={k}>
+                <b className="side1">{pair[0][k + '_landed'] ?? '‒'}</b>
+                {groups[k]}
+                <b className="side2">{pair[1][k + '_landed'] ?? '‒'}</b>
+              </div>
+            ))}
+          </div>
+          <strong className="node side2">{totals[1] ?? '‒'}</strong>
         </div>
-        <strong className="node side2">{totals[1] ?? '‒'}</strong>
-      </div>
+      )}
       <div className="accuracy">
         {pair.map((row, i) => (
           <strong key={i} className={'side' + (i + 1)}>
@@ -178,7 +213,9 @@ function StrikeMap({ pair, byPosition, setPosition }) {
         <span>Strike accuracy</span>
       </div>
       <p>
-        Target and position show the same strikes from two angles. Line width shows each group’s share.
+        {active === 'Rounds'
+          ? 'Each bar shows strikes landed in that round. A dash means the count is unavailable.'
+          : 'Target and position show the same strikes from two angles. Line width shows each group’s share.'}
       </p>
     </section>
   );
@@ -220,7 +257,7 @@ function Bars({ pair, points }) {
     </div>
   );
 }
-function Overview({ f, n, pair, byPosition, setPosition, preferPoints, setPreferPoints }) {
+function Overview({ f, n, pair, strikeView, setStrikeView, preferPoints, setPreferPoints }) {
   const hasPoints = !!(n && f.decision && pair.every((r) => r.earned && Object.keys(r.earned).length));
   const points = hasPoints && preferPoints;
   const edge = hasPoints && biggestGap(pair);
@@ -282,7 +319,7 @@ function Overview({ f, n, pair, byPosition, setPosition, preferPoints, setPrefer
           </p>
         )}
       </section>
-      <StrikeMap {...{ pair, byPosition, setPosition }} />
+      <StrikeMap fight={f} n={n} pair={pair} view={strikeView} setView={setStrikeView} />
     </div>
   );
 }
@@ -342,7 +379,7 @@ function Sheet({ pair, f, n }) {
 export default function DeepDive({ fight: f, children }) {
   const [n, select] = useState(0),
     [tab, setTab] = useState('Overview'),
-    [byPosition, setPosition] = useState(false),
+    [strikeView, setStrikeView] = useState('Rounds'),
     [preferPoints, setPreferPoints] = useState(true);
   const pair = values(f, n);
   return (
@@ -376,7 +413,7 @@ export default function DeepDive({ fight: f, children }) {
           {tab === 'Interactions' ? (
             <Interactions f={f} n={n} select={select} />
           ) : tab === 'Overview' ? (
-            <Overview {...{ f, n, pair, byPosition, setPosition, preferPoints, setPreferPoints }} />
+            <Overview {...{ f, n, pair, strikeView, setStrikeView, preferPoints, setPreferPoints }} />
           ) : (
             <Sheet {...{ pair, f, n }} />
           )}

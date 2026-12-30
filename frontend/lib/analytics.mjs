@@ -72,3 +72,17 @@ export function biggestGap(pair) {
   });
   return gaps.filter(Boolean).sort((a, b) => b.gap - a.gap)[0];
 }
+
+// Use the same scale and the same missing-data rules for both corners and every round.
+export function strikeRounds(fight) {
+  const rounds = Array.from({ length: fight.end_round }, (_, i) =>
+    values(fight, i + 1).map((side) => side.significant_landed),
+  );
+  const peak = Math.max(0, ...rounds.flat().filter(Number.isFinite));
+  return rounds.map((pair) =>
+    pair.map((count) => ({
+      count,
+      percent: peak && count != null ? (100 * count) / peak : 0,
+    })),
+  );
+}
