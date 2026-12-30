@@ -17,12 +17,13 @@ function read(file, work) {
 // Only pre-counted replay views qualify. No ballots, visitor IDs, counts or dashboard data leave here.
 export function findReplays(totals, archive, now) {
   const start = Math.floor(now / DAY) * DAY - 6 * DAY;
+  // An archive update can retire any number of IDs. Stop at five playable replays.
   const ranked = totals
     .prepare(
       `SELECT fight FROM fight_views WHERE hour BETWEEN ? AND ?
-    GROUP BY fight HAVING SUM(n) >= ? ORDER BY SUM(n) DESC, fight LIMIT 25`,
+    GROUP BY fight HAVING SUM(n) >= ? ORDER BY SUM(n) DESC, fight`,
     )
-    .all(start, now, MINIMUM);
+    .iterate(start, now, MINIMUM);
   const find = archive.prepare(`SELECT f.fight_id id,f.date, x.name red,y.name blue
     FROM fights f JOIN participants a ON a.fight_id=f.fight_id AND a.side=1
     JOIN participants b ON b.fight_id=f.fight_id AND b.side=2
