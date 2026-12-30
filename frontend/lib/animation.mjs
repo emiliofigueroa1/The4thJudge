@@ -1,4 +1,7 @@
+import { duration, replayFrame } from './choreography.mjs';
 import { drawFighter } from './fighters.mjs';
+export { duration };
+
 export function family(kind, technique = '') {
   if (kind === 'decision') return 'scramble';
   if (kind === 'knockout') {
@@ -13,15 +16,15 @@ export function family(kind, technique = '') {
   if (/armbar|kimura|heel|lock/i.test(technique)) return 'lock';
   return 'hold';
 }
-export const duration = 2950;
-const clamp = (x) => Math.max(0, Math.min(x, 1)),
-  ease = (x) => x * x * (3 - 2 * x);
 const ink = '#110e24',
   white = '#fff4dd';
 export function paint(ctx, t, style, winner, women, reduced = false) {
   ctx.imageSmoothingEnabled = false;
-  const W = ctx.canvas.width,
-    H = ctx.canvas.height;
+  // Extra backing pixels let a sprite travel smoothly between grid points.
+  const W = 184,
+    H = 88;
+  ctx.save();
+  ctx.scale(ctx.canvas.width / W, ctx.canvas.height / H);
   ctx.clearRect(0, 0, W, H);
   function r(x, y, w, h, c) {
     ctx.fillStyle = c;
@@ -43,15 +46,8 @@ export function paint(ctx, t, style, winner, women, reduced = false) {
   }
   const mid = W / 2,
     floor = H - 9,
-    spread = Math.min(W * 0.302, 56),
     sign = winner === 2 ? -1 : 1;
-  const mirrored = winner === 2 ? 2 : 1,
-    other = 3 - mirrored;
-  const idle = t < 0,
-    end = t >= duration,
-    phase = Math.max(0, t);
-  const ramp = (a, b) => clamp((phase - a) / (b - a));
-  const hop = (f) => 4 * f * (1 - f);
+  const scene = replayFrame(t, style, winner, reduced);
   const dust = (x, y, scale) => {
     for (let i = 0; i < 17; i++) {
       const a = i * 2.4 + t * 0.006,
@@ -59,8 +55,8 @@ export function paint(ctx, t, style, winner, women, reduced = false) {
         s = scale * (10 + (i % 5));
       const X = x + Math.cos(a) * rad * scale,
         Y = y + Math.sin(a) * rad * scale * 0.76;
-      b(X - s, Y - s, s * 2 + 2, s * 2 + 2, ink, 5);
-      b(X - s + 1, Y - s + 1, s * 2, s * 2, ['#b0b2c6', '#777e9a', '#dbdfea'][i % 3], 5);
+      b(X - s, Y - s, s * 2 + 2, s * 2 + 2, ink, Math.floor(s / 2));
+      b(X - s + 1, Y - s + 1, s * 2, s * 2, ['#b0b2c6', '#777e9a', '#dbdfea'][i % 3], Math.floor(s / 2));
       r(X - s * 0.45, Y - s + 2, Math.max(2, s * 0.6), 2, white);
     }
     for (let i = 0; i < 5; i++) {
@@ -73,110 +69,58 @@ export function paint(ctx, t, style, winner, women, reduced = false) {
       );
     }
   };
-  function put(s, X, jump, pose, angle) {
-    const x = mid + sign * X;
+  function put(side, pose) {
+    const x = mid + sign * pose.x;
     b(x - 15, floor - 2, 31, 6, '#10072b88', 2);
-    drawFighter(ctx, s, x, floor - jump, pose, angle, women, t, reduced, r, b, line);
+    drawFighter(ctx, side, x, floor - pose.lift, pose, women, t, reduced, r, b, line);
   }
-  const A = (...args) => put(mirrored, ...args),
-    B = (...args) => put(other, ...args);
-  if (idle) {
-    A(-spread, 0, 'idle');
-    B(spread, 0, 'idle');
-    return;
+  const leadSide = winner === 2 ? 2 : 1;
+  const { lead, rival, impact } = scene;
+  // The attacker is in front for the contact frame. Keep the tapping hand visible.
+  if (rival.cross || rival.jab) {
+    put(leadSide, lead);
+    put(3 - leadSide, rival);
+  } else {
+    put(3 - leadSide, rival);
+    put(leadSide, lead);
   }
-  if (end) {
-    if (!winner) {
-      A(-spread, 0, 'idle');
-      B(spread, 0, 'idle');
-      return;
-    }
-    const leap = reduced ? 0 : hop(((phase - duration) % 670) / 670);
-    B(spread - 16, 0, 'down');
-    A(-spread + 7, leap * 12, 'cheer');
-    for (let i = 0; i < 8; i++)
+  if (impact) {
+    const x = mid + sign * impact.x,
+      y = floor - impact.height;
+    const radius = Math.round(7 * Math.sin(Math.PI * impact.progress));
+    spark(x, y, radius, '#ffbe25');
+    spark(x, y, Math.ceil(radius / 2), white);
+    for (const dx of [-1, 1])
+      for (const dy of [-1, 1]) {
+        const offset = 3 + impact.progress * 8;
+        r(x + dx * offset, y + dy * offset, 2, 2, '#ffdc47');
+      }
+  }
+  if (scene.dust > 0.16) {
+    dust(mid + (sign * (lead.x + rival.x)) / 2, floor - 27, scene.dust);
+  }
+  if (scene.stop) {
+    const size = 11 * scene.stop;
+    b(mid - size, floor - 42 - size, 2 * size + 1, 2 * size + 1, white, Math.floor(size / 3));
+    r(mid - size * 0.3, floor - 42 - size * 0.8, size * 0.6, size * 1.6, '#dd2243');
+    r(mid - size * 0.8, floor - 42 - size * 0.3, size * 1.6, size * 0.6, '#dd2243');
+  }
+  if (scene.tap) {
+    ctx.fillStyle = '#ffed82';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.globalAlpha = scene.tap;
+    ctx.fillText('TAP!', mid + sign * 28, floor - 52 - 3 * scene.tap);
+  }
+  if (winner && t >= duration) {
+    for (let i = 0; i < 8; i++) {
       spark(
-        mid + sign * (-spread + 7 + (i % 2 ? 1 : -1) * (18 + i)),
-        floor - 32 - (i % 4) * 9 - leap * 6,
+        mid + sign * (lead.x + (i % 2 ? 1 : -1) * (18 + i)),
+        floor - 32 - (i % 4) * 9 - lead.lift / 2,
         2,
         i % 2 ? '#ffcd4f' : white,
       );
-    return;
+    }
   }
-  if (t < 720) {
-    for (const [i, draw] of [A, B].entries()) {
-      const f = ease(ramp(100 + i * 60, 705));
-      draw((i ? 1 : -1) * (spread - (spread - 18) * f), hop(f) * 9, 'idle');
-    }
-    return;
-  }
-  if (style === 'stoppage' && t < 2350) {
-    const step = ease(ramp(760, 1350)) * 13;
-    A(-18 - step, 0, 'idle');
-    B(18 + step, 0, 'idle');
-    if (t > 910) {
-      b(mid - 11, floor - 42, 23, 23, white, 4);
-      r(mid - 3, floor - 39, 7, 17, '#dd2243');
-      r(mid - 8, floor - 34, 17, 7, '#dd2243');
-    }
-    return;
-  }
-  if (style === 'scramble') {
-    if (t < 2350) {
-      const x = Math.round(Math.sin(t * 0.012) * 11);
-      A(-11 + x, 0, 'hit');
-      B(11 + x, 0, 'hit');
-      dust(mid + x, floor - 25 + Math.sin(t * 0.02) * 4, 0.85 + 0.13 * Math.sin(t * 0.026));
-      return;
-    }
-  } else if (['strike', 'elbow', 'kick', 'stoppage'].includes(style)) {
-    if (t < 1770) {
-      const f = ramp(1280, 1520),
-        go = t >= 1240 && t <= 1600;
-      A(
-        -17 + f * 6,
-        go && style === 'kick' ? 5 : 0,
-        go ? (style === 'kick' ? 'kick' : style === 'elbow' ? 'grab' : 'hit') : 'idle',
-      );
-      B(17 + 7 * f, hop(f) * 6, 'idle', -0.23 * f);
-      if (go) {
-        spark(mid + sign * 9, floor - 28, 10, '#ffbe25');
-        spark(mid + sign * 9, floor - 28, 6, white);
-      }
-      return;
-    }
-    if (t < 2350) {
-      A(-13, 0, 'idle');
-      B(spread - 16, 0, 'down');
-      return;
-    }
-  } else if (t < 2350) {
-    const f = ease(ramp(720, 1090)),
-      x = Math.round(Math.sin(t * 0.035) * 1.5);
-    if (style === 'back') {
-      A(-18 + f * 14, 3, 'grab');
-      B(18 - 8 * f + x, 0, 'idle', -0.2 * f);
-    } else if (style === 'triangle' || style === 'lock') {
-      A(-18 + f * 7, 0, style === 'triangle' ? 'kick' : 'grab', 1.0 * f);
-      B(18 - 4 * f + x, 0, 'grab', 0.52 * f);
-    } else {
-      B(17 - 4 * f, 0, f > 0.6 ? 'down' : 'idle');
-      A(-18 + f * 12, hop(f) * 11, 'grab', 0.73 * f);
-    }
-    if (t > 1600) {
-      ctx.fillStyle = '#ffed82';
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('TAP!', mid + sign * 28, floor - 53);
-    }
-    return;
-  }
-  const out = ease(ramp(2350, duration));
-  A(-12 - (spread - 19) * out, 7 * hop(out), 'idle');
-  B(
-    16 + (spread - 32) * out,
-    winner ? 10 * hop(out) : 0,
-    winner && out > 0.5 ? 'down' : 'idle',
-    winner ? -1.15 * out : 0,
-  );
+  ctx.restore();
 }
