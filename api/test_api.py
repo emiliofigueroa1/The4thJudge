@@ -26,7 +26,7 @@ class ReadApi(unittest.TestCase):
         INSERT INTO fighters VALUES ('a','One','Nick',null,null,null,null,'DO_NOT_SHOW'),
                                     ('b','Two',null,null,null,null,null,'DO_NOT_SHOW');
         CREATE TABLE fights(fight_id,event_id,event,date,division,method,end_round,end_time,referee,decision);
-        INSERT INTO fights VALUES ('d','e','Card','2020-01-01','Flyweight','Decision - Split',1,'5:00',null,1),
+        INSERT INTO fights VALUES ('d','e','Card: Red vs. Blue','2020-01-01','Flyweight','Decision - Split',1,'5:00',null,1),
                                  ('f','z','Card two','2018-04-05','Flyweight','KO/TKO',1,'1:02',null,0);
         CREATE TABLE participants(fight_id,side,fighter_id,result);
         INSERT INTO participants VALUES ('d',1,'a','W'),('d',2,'b','L'),('f',1,'a','L'),('f',2,'b','W');
@@ -150,6 +150,13 @@ class ReadApi(unittest.TestCase):
             with self.assertRaises(sqlite3.OperationalError):
                 store.db.execute("DELETE FROM fighters")
         self.assertEqual(before, hashlib.sha256(self.db.read_bytes()).digest())
+
+    def test_event_title_and_matchup_search(self):
+        # The fixture decision features One and Two on the undercard, not Red and Blue.
+        for query in ("Card: Red vs. Blue", "One vs Two", "Two vs. One"):
+            with self.subTest(query=query):
+                self.assertEqual(self.get("fights?search=" + query)["total"], 1)
+        self.assertEqual(self.get("fights?search=Red vs. Blue")["total"], 0)
 
     def test_scope(self):
         self.assertEqual(self.get("fighters/a/fights")["total"], 2)

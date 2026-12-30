@@ -59,7 +59,8 @@ function list(db, params) {
       blueName = contains('y.name'),
       eventName = contains('f.event');
     const pair = query.split(/\s+vs\.?\s+/i);
-    if (pair.length === 2 && !/^ufc /i.test(query)) {
+    // A colon marks an event title, including cards that put the matchup first.
+    if (pair.length === 2 && !query.includes(':') && !/^ufc /i.test(query)) {
       clauses.push(`((${redName} and ${blueName}) or (${redName} and ${blueName}))`);
       args.push(...pair, pair[1], pair[0]);
     } else {
