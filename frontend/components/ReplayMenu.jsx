@@ -164,19 +164,18 @@ export function ReplayMenu({ children }) {
           <path d={open ? 'M5 5l14 14M5 19L19 5' : 'M2 5h20M2 12h20M2 19h20'} />
         </svg>
       </button>
-      {open && (
-        <div
-          className="replaySheet"
-          id={id}
-          onClick={(e) => {
-            if (e.target.closest('button,a')) dismiss();
-          }}
-        >
-          <div className="menuExtras" data-privacy="">
-            {children}
-          </div>
+      <div
+        inert={!open}
+        className="replaySheet"
+        id={id}
+        onClick={(e) => {
+          if (e.target.closest('button,a')) dismiss();
+        }}
+      >
+        <div className="menuExtras" data-privacy="">
+          {children}
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function Icon({ name }) {
     </svg>
   );
 }
-export function Masthead({ section, onArchive, children }) {
+export function Masthead({ section, children }) {
   const lab = section === 'apex';
   const archive = (
     <>
@@ -43,15 +43,13 @@ export function Masthead({ section, onArchive, children }) {
         <span>Fourth Judge</span>
       </a>
       <nav aria-label="Main">
-        {lab ? (
-          <a href="/#archive" aria-label="Fight archive">
-            {archive}
-          </a>
-        ) : (
-          <button aria-label="Fight archive" onClick={onArchive}>
-            {archive}
-          </button>
-        )}
+        <a
+          href="/#archive"
+          aria-label="Fight archive"
+          aria-current={section === 'archive' ? 'page' : undefined}
+        >
+          {archive}
+        </a>
         <a href="/#elo" aria-current={section === 'elo' ? 'page' : undefined}>
           <Icon name="trophy" /> <span>Rankings</span>
         </a>
@@ -60,16 +58,10 @@ export function Masthead({ section, onArchive, children }) {
             Fighters
           </a>
         )}
-        {lab ? (
+        {lab && (
           <a className="apexLink" href="/apex" aria-current="page">
             <Icon name="lab" />
             The Apex
-          </a>
-        ) : (
-          <a href="/#disagreements">
-            <Icon name="detail" />
-            <span className="longLabel">Disagreements</span>
-            <span className="shortLabel">Disputes</span>
           </a>
         )}
       </nav>

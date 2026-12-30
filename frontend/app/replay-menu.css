@@ -28,6 +28,26 @@
   padding: 8px 14px;
   box-shadow: 0 18px 50px #030712b0;
 }
+.replaySheet[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-9px) scale(0.94);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .replaySheet {
+    transform-origin: top right;
+    transition:
+      opacity 140ms ease,
+      transform 220ms cubic-bezier(0.22, 1.45, 0.44, 1),
+      visibility 0s;
+  }
+  .replaySheet[inert] {
+    transition:
+      opacity 110ms,
+      transform 130ms ease-in,
+      visibility 0s 130ms;
+  }
+}
 .mast .tools .replaySheet :is(button, a) {
   display: flex;
   width: 100%;
@@ -50,7 +70,7 @@
   font-size: 13px;
   color: #d1dbed;
 }
-.shell .mast:has(.replaySheet) {
+.shell .mast:has(.moreTrigger[aria-expanded='true']) {
   z-index: 50;
 }
 @media (max-width: 400px) {
