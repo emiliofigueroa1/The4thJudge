@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useData } from './Panels';
+import { clock } from '../lib/analytics.mjs';
 import { Icon } from './Masthead';
 import { flag, divisions } from '../lib/ui';
 import '../app/fighters.css';
@@ -199,6 +200,55 @@ export function Fighters({ filters, change }) {
   );
 }
 
+function CareerAverages({ stats }) {
+  if (!stats?.bouts) return null;
+  const rate = (value) => (Number.isFinite(value) ? value.toFixed(2) : '—');
+  const accuracy = stats.significant_accuracy;
+  const control = stats.control_per_15;
+  const measures = [
+    ['Significant strikes landed', rate(stats.significant_landed_per_minute), 'per minute'],
+    [
+      'Strike accuracy',
+      Number.isFinite(accuracy) ? Math.round(100 * accuracy) + '%' : '—',
+      'of significant attempts',
+      accuracy,
+    ],
+    ['Takedowns landed', rate(stats.takedowns_per_15), 'per 15 minutes'],
+    [
+      'Control time',
+      Number.isFinite(control) ? clock(Math.round(control)) : '—',
+      'per 15 minutes',
+      Number.isFinite(control) ? control / 900 : null,
+    ],
+  ];
+  return (
+    <section className="careerRates" aria-label="Career averages">
+      <h2>
+        Career averages{' '}
+        <span>
+          All divisions · {stats.bouts} {stats.bouts === 1 ? 'fight' : 'fights'}
+        </span>
+      </h2>
+      <dl>
+        {measures.map(([label, amount, unit, share]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              <strong>{amount}</strong>
+              {Number.isFinite(share) && (
+                <span className="rateTrack" aria-hidden="true">
+                  <i style={{ width: 100 * share + '%' }} />
+                </span>
+              )}
+              <small>{unit}</small>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 function Bout({ fight: e }) {
   const play = /^(Decision|KO\/TKO|TKO - Doctor|Submission)/.test(e.method);
   const Tag = play ? 'a' : 'div';
@@ -265,6 +315,7 @@ export function Profile({ id }) {
               </span>
             </div>
           </div>
+          <CareerAverages stats={f.averages} />
           <div className="careerSummary">
             <div>
               <h2>Wins by method</h2>

@@ -68,6 +68,16 @@ export function profile(db, id, metadata) {
     .prepare('SELECT fighter_id id,name,nickname,stance,height,reach FROM fighters WHERE fighter_id=?')
     .get(id);
   if (!f) return null;
+  // Read the engine's time-weighted ALL row once. A short finish contributes
+  // only its measured seconds. Keep model output out of this public projection.
+  const averages =
+    db
+      .prepare(
+        `SELECT bouts, significant_landed_per_minute, significant_accuracy,
+              takedowns_per_15, control_per_15
+       FROM careers WHERE fighter_id=? AND division='ALL'`,
+      )
+      .get(id) ?? null;
   const pools = db
     .prepare(
       "SELECT rank,division,rating,bouts FROM ratings WHERE fighter_id=? ORDER BY division='ALL' DESC,bouts DESC",
@@ -80,5 +90,5 @@ export function profile(db, id, metadata) {
     JOIN fighters x ON x.fighter_id=o.fighter_id WHERE p.fighter_id=? ORDER BY date DESC,f.fight_id`,
     )
     .all(id);
-  return { ...f, ...metadata(id), pools, events, ...career(events) };
+  return { ...f, ...metadata(id), averages, pools, events, ...career(events) };
 }
