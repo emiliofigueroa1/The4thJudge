@@ -82,6 +82,15 @@ test('stale fight dropped', (t) => {
   b.count(14, 99);
   assert.deepEqual(b.read(), []);
 });
+test('stale leaders cannot hide qualifying replays after an archive change', (t) => {
+  const b = board(t);
+  for (let i = 10; i < 35; i++) b.count(i, 100);
+  for (let i = 1; i <= 6; i++) b.count(i, i + 4);
+  assert.deepEqual(
+    b.read().map((row) => row.id),
+    [6, 5, 4, 3, 2].map(id),
+  );
+});
 test('limited public fields only', (t) => {
   const b = board(t);
   b.count(1, 9);
