@@ -33,6 +33,21 @@ test('literal percent search is not a wildcard', () =>
   assert.equal(request({ kind: 'all', q: '%%%%' }).total, 0));
 test('event names with vs are not split', () =>
   assert.ok(request({ kind: 'all', q: 'UFC 280: Oliveira vs.' }).total > 0));
+test('full card titles find the entire event even when the matchup comes first', () => {
+  for (const [q, count] of [
+    ['Noche UFC: Lopes vs. Silva', 12],
+    ['Ortiz vs Shamrock 3: The Final Chapter', 9],
+  ]) {
+    const first = request({ kind: 'all', q });
+    const next = request({ kind: 'all', q, offset: 10 });
+    const rows = [...first.items, ...next.items];
+    assert.equal(first.total, count, q);
+    assert.equal(rows.length, first.total);
+    assert.ok(rows.every((fight) => fight.event === q));
+    const decisions = rows.filter((fight) => fight.method.startsWith('Decision'));
+    assert.equal(request({ q }).total, decisions.length);
+  }
+});
 test('unknown type rejected', () => assert.equal(request({ kind: 'toString' }), null));
 test('malformed pagination rejected', () => assert.equal(request({ offset: '4garbage' }), null));
 test('negative offset rejected', () => assert.equal(request({ offset: -1 }), null));

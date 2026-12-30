@@ -111,9 +111,11 @@ class Store:
 
     def decisions(self, search, event_id, fighter_id, division, offset, limit):
         sql, args = FIGHT + " WHERE f.decision=1", []
+        search = search.strip()
         if search:
-            pair = re.split(r"\s+vs\.?\s+", search.strip(), maxsplit=1, flags=re.I)
-            if len(pair) == 2 and not search.upper().startswith("UFC "):
+            pair = re.split(r"\s+vs\.?\s+", search, maxsplit=1, flags=re.I)
+            # A colon marks an event title, including cards that put the matchup first.
+            if len(pair) == 2 and ":" not in search and not search.upper().startswith("UFC "):
                 sql += """ AND ((instr(lower(fa.name),lower(?)) AND instr(lower(fb.name),lower(?)))
                           OR (instr(lower(fa.name),lower(?)) AND instr(lower(fb.name),lower(?))))"""
                 args.extend([*pair, *reversed(pair)])
