@@ -99,7 +99,7 @@ test('Unsupported queries and paths are rejected', () => {
 });
 test('Decision, stoppage, strike and hold families draw in both directions', () => {
   const cases = [
-    ['decision', '', 'scramble'],
+    ['decision', '', 'decision'],
     ['knockout', "TKO - Doctor's Stoppage", 'stoppage'],
     ['knockout', 'kick', 'kick'],
     ['knockout', 'elbow', 'elbow'],

@@ -1,7 +1,8 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { wordmark } from '../lib/wordmark';
-import { family, paint, duration } from '../lib/animation.mjs';
+import { decisionCue, durationFor } from '../lib/choreography.mjs';
+import { family, paint } from '../lib/animation.mjs';
 import { flag, result, agreement, tally, technique, defaults, eventLabel, go } from '../lib/ui';
 import { Archive, Details, Rankings, Modal, Guide, useData } from './Panels';
 
@@ -107,6 +108,8 @@ function Corner({ side, number }) {
 }
 function Duel({ fight, phase, done }) {
   const ref = useRef(null);
+  const win = fight.decision ? fight.verdict?.winner_side : fight.official;
+  const presented = phase === 'done' && !!fight.decision;
   useEffect(() => {
     const canvas = ref.current,
       ctx = canvas.getContext('2d');
@@ -115,7 +118,7 @@ function Duel({ fight, phase, done }) {
       !fight.decision && !fight.technique && fight.method === 'KO/TKO'
         ? 'scramble'
         : family(fight.kind, fight.method + ' ' + (fight.technique || ''));
-    const win = fight.decision ? fight.verdict?.winner_side : fight.official;
+    const duration = durationFor(motion);
     const kit = fight.division.includes("Women's");
     const started = performance.now();
     let handle;
@@ -134,29 +137,45 @@ function Duel({ fight, phase, done }) {
         paint(ctx, t, motion, win, kit, reduced);
         next = started + (Math.floor((elapsed + 0.5) / interval) + 1) * interval;
       }
-      if (!reduced) handle = requestAnimationFrame(draw);
+      if (!reduced && !presented) handle = requestAnimationFrame(draw);
     }
     draw(started);
     return () => cancelAnimationFrame(handle);
-  }, [fight, phase, done]);
+  }, [fight, phase, done, presented, win]);
   return (
     <canvas
       className="duel"
       width="552"
       height="264"
       ref={ref}
-      aria-label="Two fictional arcade fighters in red and blue"
+      aria-label={
+        presented
+          ? win
+            ? 'The referee raises the ' +
+              (win === 1 ? 'red' : 'blue') +
+              ' corner’s hand for the Fourth Judge decision.'
+            : 'The referee stands between both fighters. Neither hand is raised.'
+          : 'Two fictional arcade fighters in red and blue'
+      }
       role="img"
     />
   );
 }
+function ReplayCall({ decision }) {
+  const [announcing, setAnnouncing] = useState(false);
+  useEffect(() => {
+    if (!decision) return;
+    const cue = setTimeout(() => setAnnouncing(true), decisionCue);
+    return () => clearTimeout(cue);
+  }, [decision]);
+  return <h2 className="clash">{announcing ? 'Decision' : 'FIGHT!'}</h2>;
+}
+
 function Outcome({ fight: f }) {
   const same = f.decision && agreement(f);
   return (
     <div className="outcome" role="status">
-      <div className="label">
-        {f.decision ? (f.verdict.winner_side ? 'Our pick' : 'Our score') : 'Official winner'}
-      </div>
+      <div className="label">{f.decision ? 'Fourth Judge · Decision' : 'Official winner'}</div>
       <h2>
         {result(f, !!f.decision)}
         {f.decision ? ' · ' + tally(f.verdict) : ' wins'}
@@ -214,7 +233,7 @@ function Stage({ id, open }) {
         {phase === 'done' ? (
           <Outcome fight={f} />
         ) : running ? (
-          <h2 className="clash">FIGHT!</h2>
+          <ReplayCall decision={f.decision} />
         ) : (
           <div className="ready">
             <strong>

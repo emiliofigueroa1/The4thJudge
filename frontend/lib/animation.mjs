@@ -1,9 +1,10 @@
 import { duration, replayFrame } from './choreography.mjs';
+import { drawReferee } from './referee.mjs';
 import { drawFighter } from './fighters.mjs';
 export { duration };
 
 export function family(kind, technique = '') {
-  if (kind === 'decision') return 'scramble';
+  if (kind === 'decision') return 'decision';
   if (kind === 'knockout') {
     if (/doctor|stoppage|injur|retir|exhaust|\bcut\b/i.test(technique)) return 'stoppage';
     if (/kick|knee/i.test(technique)) return 'kick';
@@ -84,6 +85,9 @@ export function paint(ctx, t, style, winner, women, reduced = false) {
     put(3 - leadSide, rival);
     put(leadSide, lead);
   }
+  if (scene.referee) {
+    drawReferee(ctx, mid, floor, scene, sign, r, b, line);
+  }
   if (impact) {
     const x = mid + sign * impact.x,
       y = floor - impact.height;
@@ -112,7 +116,7 @@ export function paint(ctx, t, style, winner, women, reduced = false) {
     ctx.globalAlpha = scene.tap;
     ctx.fillText('TAP!', mid + sign * 28, floor - 52 - 3 * scene.tap);
   }
-  if (winner && t >= duration) {
+  if (style !== 'decision' && winner && t >= duration) {
     for (let i = 0; i < 8; i++) {
       spark(
         mid + sign * (lead.x + (i % 2 ? 1 : -1) * (18 + i)),

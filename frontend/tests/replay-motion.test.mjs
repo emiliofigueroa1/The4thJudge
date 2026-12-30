@@ -47,7 +47,7 @@ test('a stoppage has a medical signal and no finishing blow', () => {
 });
 test('a drawn decision keeps both corners standing', () => {
   for (let t = 0; t <= duration + 900; t += 16) {
-    const f = frame(t, 'scramble', 0);
+    const f = frame(t, 'decision', 0);
     assert.equal(f.lead.cheer, 0);
     assert.equal(f.rival.fall, 0);
   }
