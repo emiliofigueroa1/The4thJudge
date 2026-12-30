@@ -186,7 +186,7 @@ function Stage({ id, open }) {
       <div className="loading">
         {error || 'Opening the archive…'}
         {error && (
-          <button className="gold" onClick={() => open('archive')}>
+          <button className="gold" onClick={() => go('archive')}>
             Choose another fight
           </button>
         )}
@@ -225,7 +225,7 @@ function Stage({ id, open }) {
       </div>
       <Duel fight={f} phase={phase} done={setPhase} />
       <div className="dock">
-        <button onClick={() => open('archive', f)} className="dark">
+        <button onClick={() => go('archive')} className="dark">
           <Icon name="archive" />
           Archive
         </button>
@@ -263,6 +263,7 @@ export default function Arcade() {
     [panel, setPanel] = useState(null),
     [full, setFull] = useState(false);
   const [roster, setRoster] = useState({ q: '', division: '', offset: 0 });
+  const [arenaRoute, setArenaRoute] = useState('home');
   const [filter, setFilter] = useState({ kind: 'all', q: '', division: '', offset: 0 });
   const [year, setYear] = useState('latest'),
     [division, setDivision] = useState('');
@@ -270,7 +271,7 @@ export default function Arcade() {
     elo = route === 'elo';
   function search(q) {
     setFilter({ kind: 'all', q, division: '', offset: 0 });
-    open('archive');
+    go('archive');
   }
   function open(type, fight) {
     setPanel({ type, fight });
@@ -278,12 +279,18 @@ export default function Arcade() {
   useEffect(() => {
     function sync() {
       const old = new URLSearchParams(location.search).get('fight');
-      const hash = location.hash.slice(1) || (old ? 'fight/' + old : 'home');
-      const disagreements = hash === 'disagreements';
-      if (disagreements) setFilter({ kind: 'disagreement', q: '', division: '', offset: 0 });
-      setPanel(disagreements || hash === 'archive' ? { type: 'archive' } : null);
+      let hash = location.hash.slice(1) || (old ? 'fight/' + old : 'home');
+      // Old bookmarks and The Apex link to this archive filter.
+      if (hash === 'disagreements') {
+        setFilter({ kind: 'disagreement', q: '', division: '', offset: 0 });
+        hash = 'archive';
+        history.replaceState(history.state, '', '#archive');
+      }
+      if (hash === 'home' || /^fight\/[a-f0-9]{16}$/.test(hash)) setArenaRoute(hash);
+      setPanel(null);
       setRoute(
-        ['elo', 'fighters', 'top-fights'].includes(hash) || /^(fight|fighter)\/[a-f0-9]{16}$/.test(hash)
+        ['archive', 'elo', 'fighters', 'top-fights'].includes(hash) ||
+          /^(fight|fighter)\/[a-f0-9]{16}$/.test(hash)
           ? hash
           : 'home',
       );
@@ -297,7 +304,8 @@ export default function Arcade() {
   useEffect(() => {
     function keys(e) {
       if (panel || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
-      if (e.key === 'Escape' && !document.fullscreenElement) go('home');
+      if (e.key === 'Escape' && !document.fullscreenElement)
+        go(route === 'archive' ? arenaRoute : 'home');
       if (!home || e.target !== document.body) return;
       if (e.key === 'Enter') go('fight/' + reels[index]);
       if (e.key === 'ArrowLeft') step(-1);
@@ -305,11 +313,11 @@ export default function Arcade() {
     }
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
-  }, [panel, home, index]);
+  }, [panel, home, route, arenaRoute, index]);
   return (
     <div className={'shell ' + (home ? 'home' : route.startsWith('fight/') ? 'fight' : 'elo')}>
       <div className="arena" aria-hidden="true" />
-      <Masthead section={route} onArchive={() => open('archive')}>
+      <Masthead section={route}>
         <TopFightsLink active={route === 'top-fights'} />
         <ReplayMenu>
           <button onClick={() => open('help')}>How it works</button>
@@ -330,6 +338,8 @@ export default function Arcade() {
       <main>
         {home ? (
           <Title index={index} step={step} search={search} />
+        ) : route === 'archive' ? (
+          <Archive filter={filter} setFilter={setFilter} arenaRoute={arenaRoute} />
         ) : route === 'fighters' ? (
           <Fighters filters={roster} change={setRoster} />
         ) : route.startsWith('fighter/') ? (
@@ -359,27 +369,10 @@ export default function Arcade() {
       {panel && (
         <Modal
           wide={panel.type === 'details'}
-          title={{ archive: 'Fight archive', details: 'Fight stats', help: 'How it works' }[panel.type]}
-          close={() => {
-            setPanel(null);
-            if (['#disagreements', '#archive'].includes(location.hash))
-              history.replaceState(null, '', '#home');
-          }}
+          title={panel.type === 'details' ? 'Fight stats' : 'How it works'}
+          close={() => setPanel(null)}
         >
-          {panel.type === 'archive' ? (
-            <Archive
-              filter={filter}
-              setFilter={setFilter}
-              select={(key) => {
-                setPanel(null);
-                go('fight/' + key);
-              }}
-            />
-          ) : panel.type === 'details' ? (
-            <Details fight={panel.fight} />
-          ) : (
-            <Guide />
-          )}
+          {panel.type === 'details' ? <Details fight={panel.fight} /> : <Guide />}
         </Modal>
       )}
     </div>

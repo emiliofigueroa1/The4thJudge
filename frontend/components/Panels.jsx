@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import '../app/archive.css';
 import DeepDive from './DeepDive';
 import { divisions, kinds } from '../lib/ui';
 export function useData(query, delay = 0) {
@@ -79,83 +80,109 @@ function Division({ value, onChange, ranking = false }) {
     </select>
   );
 }
-export function Archive({ filter, setFilter, select }) {
+export function Archive({ filter, setFilter, arenaRoute }) {
   const { data, error } = useData(new URLSearchParams(filter).toString(), filter.q ? 160 : 0);
   const change = (delta) => setFilter((before) => ({ ...before, offset: 0, ...delta }));
   const { kind, q, division, offset } = filter;
   return (
-    <>
-      <Tabs labels={kinds} active={kind} onChange={(kind) => change({ kind })} />
-      {kind === 'disagreement' && (
-        <p className="note">
-          Our score and the official result differ. Choose a fight to compare them round by round.
-        </p>
-      )}
-      <div className="filters">
-        <input
-          type="search"
-          aria-label="Search fights"
-          placeholder="Fighter, matchup or event"
-          value={q}
-          maxLength={90}
-          onChange={(e) => change({ q: e.target.value.replaceAll('’', "'") })}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && data?.items.length === 1) select(data.items[0].id);
-          }}
-        />
-        <Division value={division} onChange={(division) => change({ division })} />
+    <section className="fightLibrary" aria-labelledby="libraryTitle">
+      <a className="arenaReturn" href={'#' + arenaRoute}>
+        ← Back to arena
+      </a>
+      <div className="libraryHead">
+        <h1 id="libraryTitle">Fight archive</h1>
+        <div className="filters">
+          <input
+            type="search"
+            aria-label="Search fights"
+            placeholder="Fighter, matchup or event"
+            value={q}
+            maxLength={90}
+            onChange={(e) => change({ q: e.target.value.replaceAll('’', "'") })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing && data?.items.length === 1)
+                window.location.hash = 'fight/' + data.items[0].id;
+            }}
+          />
+          <Division value={division} onChange={(division) => change({ division })} />
+        </div>
       </div>
-      {q || division ? (
-        <button className="clear" onClick={() => change({ q: '', division: '' })}>
-          Clear filters
-        </button>
-      ) : null}
-      {!data ? (
-        <p className="note">{error || 'Searching local fights…'}</p>
-      ) : (
-        <>
-          <div className="pager" aria-live="polite">
-            <button disabled={!offset} onClick={() => change({ offset: offset - 10 })}>
-              ← Prev
-            </button>
-            <span>
-              {data.total
-                ? offset +
-                  1 +
-                  '–' +
-                  (offset + data.items.length) +
-                  ' of ' +
-                  data.total.toLocaleString('en-US')
-                : '0 fights'}
-            </span>
-            <button disabled={offset + 10 >= data.total} onClick={() => change({ offset: offset + 10 })}>
-              Next →
-            </button>
-          </div>
-          {!data.total && (
-            <p className="note">
-              No matches in {kinds[kind].toLowerCase()}. Try a different category or clear your filters.
-            </p>
-          )}
-          {data.items.map((f) => (
-            <button key={f.id} className="item" onClick={() => select(f.id)}>
-              <time dateTime={f.date}>{f.date}</time>
+      <div className="archiveSheet">
+        <Tabs labels={kinds} active={kind} onChange={(kind) => change({ kind })} />
+        {kind === 'disagreement' && (
+          <p className="note">
+            Our score and the official result differ. Choose a fight to compare them round by round.
+          </p>
+        )}
+        {q || division ? (
+          <button className="clear" onClick={() => change({ q: '', division: '' })}>
+            Clear filters
+          </button>
+        ) : null}
+        {!data ? (
+          <p className="note">{error || 'Searching local fights…'}</p>
+        ) : (
+          <>
+            <div className="pager" aria-live="polite">
+              <button disabled={!offset} onClick={() => change({ offset: offset - 10 })}>
+                ← Prev
+              </button>
               <span>
-                <b>
-                  <span className="redName">{f.red}</span> <i>vs</i>{' '}
-                  <span className="blueName">{f.blue}</span>
-                </b>
-                <small>
-                  <span className="mobileDate">{f.date} · </span>
-                  {f.event} · {f.division}
-                </small>
+                {data.total
+                  ? offset +
+                    1 +
+                    '–' +
+                    (offset + data.items.length) +
+                    ' of ' +
+                    data.total.toLocaleString('en-US')
+                  : '0 fights'}
               </span>
-              <strong>›</strong>
-            </button>
-          ))}
-        </>
-      )}
-    </>
+              <button
+                disabled={offset + 10 >= data.total}
+                onClick={() => change({ offset: offset + 10 })}
+              >
+                Next →
+              </button>
+            </div>
+            {!data.total && (
+              <p className="note">
+                No matches in {kinds[kind].toLowerCase()}. Try a different category or clear your
+                filters.
+              </p>
+            )}
+            {data.items.length > 0 && (
+              <div className="archiveColumns" aria-hidden="true">
+                <span>Date</span>
+                <span>Matchup / Event</span>
+                <span>Division</span>
+                <span>Method</span>
+              </div>
+            )}
+            {data.items.map((f) => (
+              <a key={f.id} className="item" href={'#fight/' + f.id}>
+                <time dateTime={f.date}>{f.date}</time>
+                <span>
+                  <b>
+                    <span className="redName">{f.red}</span> <i>vs</i>{' '}
+                    <span className="blueName">{f.blue}</span>
+                  </b>
+                  <small>
+                    <span className="mobileDate">{f.date} · </span>
+                    {f.event}
+                    <span className="mobileDate"> · {f.division}</span>
+                  </small>
+                </span>
+                <span className="boutDivision">{f.division}</span>
+                <span className="boutMethod">{f.method.replace('Decision - ', 'Decision · ')}</span>
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M3 1v14l12-7z" />
+                </svg>
+              </a>
+            ))}
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 function Table({ heads, rows, mark = false }) {
@@ -304,8 +331,8 @@ export function Guide() {
       </p>
       <h3>Read the scorecard</h3>
       <p>
-        Choose a round to compare strikes and grappling. Open Judges for available scorecards.
-        Disagreements lists fights where our result differs from the official one.
+        Choose a round to compare strikes and grappling. Open Judges for available scorecards. In Fight
+        archive, choose Disagreements to see where our result differs from the official one.
       </p>
     </div>
   );

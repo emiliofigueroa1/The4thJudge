@@ -1,0 +1,177 @@
+.fightLibrary {
+  width: min(94vw, 1080px);
+  margin: auto;
+}
+.shell:not(.club) .fightLibrary {
+  padding-block: calc(var(--bar-height) + 32px) 72px;
+}
+.arenaReturn {
+  color: var(--azure);
+  font: 600 14px system-ui;
+}
+.arenaReturn:hover {
+  color: var(--gold);
+}
+.libraryHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 20px;
+}
+.libraryHead #libraryTitle {
+  font: 650 clamp(34px, 4vw, 50px) / 1.08 var(--buttons);
+}
+.libraryHead .filters {
+  margin: 0;
+  width: min(100%, 540px);
+}
+.libraryHead :is(input, select) {
+  font-size: 14px;
+  height: 44px;
+  border-color: #445473;
+  border-radius: 3px;
+}
+.archiveSheet {
+  background: #0b1122fa;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.archiveSheet .tabs {
+  padding: 0;
+  gap: 0;
+  background: #141e34;
+  border-bottom: 1px solid var(--line);
+}
+.archiveSheet .tabs button {
+  font-size: 14px;
+  padding-block: 15px;
+  outline-offset: -3px;
+}
+.archiveSheet .tabs [aria-pressed='true'] {
+  background: #ffd65a0c !important;
+  color: var(--gold) !important;
+  box-shadow: inset 0 -3px var(--gold);
+}
+.archiveSheet :is(.note, .pager, .clear) {
+  margin-inline: 20px;
+}
+.archiveSheet .note {
+  padding-block: 10px;
+}
+.archiveSheet .clear {
+  float: right;
+  font-size: 13px;
+  padding: 6px;
+}
+.archiveSheet .pager {
+  justify-content: flex-start;
+  gap: 20px;
+  font-size: 13px;
+}
+.archiveSheet :is(.item, .archiveColumns) {
+  display: grid;
+  grid-template-columns: 106px minmax(0, 1fr) 0.45fr 0.58fr 18px;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 20px;
+  font-size: 14px;
+  color: #dbe3f4;
+  clear: both;
+}
+.archiveSheet .archiveColumns {
+  font: 600 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: #11192c;
+  padding-block: 10px;
+}
+.archiveSheet .item {
+  border-color: #293651;
+  outline-offset: -3px;
+}
+.archiveSheet .item b {
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 650;
+}
+.archiveSheet .item small {
+  font-size: 12px;
+}
+.archiveSheet .item svg {
+  color: var(--gold);
+  justify-self: end;
+  font-size: 12px;
+}
+@media (max-width: 900px) {
+  .libraryHead {
+    display: block;
+  }
+  .libraryHead .filters {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .archiveSheet :is(.item, .archiveColumns) {
+    grid-template-columns: 96px 1fr 160px 14px;
+    padding-inline: 12px;
+  }
+  .archiveSheet :is(.boutDivision, .archiveColumns span:nth-child(3)) {
+    display: none;
+  }
+  .archiveSheet .item .mobileDate:last-child {
+    display: inline;
+  }
+}
+@media (max-width: 640px) {
+  .archiveSheet .archiveColumns,
+  .archiveSheet .boutMethod {
+    display: none;
+  }
+  .archiveSheet .item {
+    grid-template-columns: 1fr 14px;
+  }
+  .archiveSheet .tabs button {
+    font-size: 13px;
+    padding-block: 8px;
+  }
+  .libraryHead :is(input, select) {
+    flex-basis: 100%;
+  }
+  .archiveSheet .pager {
+    justify-content: space-between;
+    gap: 4px;
+    margin-inline: 12px;
+  }
+  .archiveSheet .clear {
+    float: none;
+    margin-left: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell main > :is(.fightLibrary, .careerFile, .fighterDirectory, .topPage, .rankings, .stage, .splash),
+  .shell dialog[open] .inner {
+    animation: pageArrival 210ms cubic-bezier(0.2, 0.75, 0.28, 1);
+  }
+  .archiveSheet .item:hover svg {
+    transform: translateX(3px);
+  }
+  .archiveSheet .item svg {
+    transition: transform 140ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell .arena::before {
+    transition: none;
+  }
+}
+@keyframes pageArrival {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
