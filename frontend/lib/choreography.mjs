@@ -1,6 +1,8 @@
 // Stage coordinates are in original sprite pixels. The leading character starts
 // on the left. The painter mirrors the whole scene for a blue-corner win.
 export const duration = 2180;
+export const decisionCue = 1540;
+export const durationFor = (style) => (style === 'decision' ? 2780 : duration);
 const spread = 55.5;
 const clamp = (x) => Math.max(0, Math.min(x, 1));
 function ease(x) {
@@ -32,7 +34,46 @@ function guard(x) {
     fall: 0,
     tap: 0,
     cheer: 0,
+    lineup: 0,
+    raise: 0,
   };
+}
+
+// This arm faces the center of the cage. Both sprites use the same wrist
+// coordinate so the black glove follows the fighter through the whole arc.
+export function insideArm(raise) {
+  const swing = Math.sin(Math.PI * raise);
+  const elbowX = 14 + 7 * raise + 6 * swing;
+  const elbowY = -29 - 21 * raise + 3 * swing;
+  const fistX = 21 + 9 * swing;
+  const fistY = -20 - 46 * raise;
+  return {
+    elbowX,
+    elbowY,
+    fistX,
+    fistY,
+    wristX: fistX + 0.4 * (elbowX - fistX),
+    wristY: fistY + 0.4 * (elbowY - fistY),
+  };
+}
+
+function decisionEnding(scene, t, winner, ramp) {
+  const separate = ramp(1430, 1860);
+  const lineup = ramp(decisionCue, 1940);
+  for (const [fighter, dir] of [
+    [scene.lead, -1],
+    [scene.rival, 1],
+  ]) {
+    fighter.x += dir * 23 * separate;
+    fighter.stride = dir * Math.sin(2 * Math.PI * separate);
+    fighter.lift = 2 * arc(separate);
+    fighter.lineup = lineup;
+  }
+  const entrance = ramp(1660, 2140);
+  if (entrance > 0) {
+    scene.referee = { entrance, reach: ramp(2020, 2240) };
+  }
+  if (winner === 1 || winner === 2) scene.lead.raise = ramp(2320, durationFor('decision'));
 }
 
 // Compute poses from elapsed time, never by counting frames. A slow frame
@@ -42,7 +83,8 @@ export function replayFrame(t, style, winner, reduced = false) {
     rival = guard(spread);
   const scene = { lead, rival, dust: 0, tap: 0, stop: 0, impact: null };
   if (t < 0) return scene;
-  if (t >= duration) {
+  const decision = style === 'decision';
+  if (!decision && t >= duration) {
     if (winner) {
       lead.x += 7;
       lead.cheer = 1;
@@ -114,7 +156,7 @@ export function replayFrame(t, style, winner, reduced = false) {
     rival.x += 10 * separate;
     scene.stop = ramp(830, 960) - ramp(1450, 1580);
     rival.fall = ramp(1480, 1810);
-  } else if (scramble) {
+  } else if (scramble || decision) {
     // Keep the original cartoon scramble short so both counters stay visible.
     const clinch = pulse(1070, 1250, 1530);
     const drift = 4 * Math.sin(t / 49) * clinch;
@@ -123,6 +165,10 @@ export function replayFrame(t, style, winner, reduced = false) {
     lead.jab += clinch;
     rival.cross += clinch;
     scene.dust = (ramp(1080, 1230) - ramp(1380, 1550)) * (0.92 + 0.08 * Math.sin(t / 23));
+    if (decision) {
+      decisionEnding(scene, t, winner, ramp);
+      return scene;
+    }
     if (winner) rival.fall = ramp(1430, 1780);
   } else {
     strike(1300, 'lead', style === 'strike' ? 'cross' : style);

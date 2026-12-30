@@ -1,4 +1,6 @@
 // Original corner characters. No fighter IDs, portraits or biometric inputs.
+import { insideArm } from './choreography.mjs';
+
 const ink = '#130f23';
 const palettes = [
   [
@@ -44,8 +46,9 @@ export function drawFighter(ctx, side, x, y, pose, women, t, reduced, rect, bloc
     }
   }
   const { jab, cross, kick, elbow, grab, wrap, turn, tap, cheer, stride, kneel, fall, lean } = pose;
+  const { lineup, raise } = pose;
   const down = fall >= 0.94;
-  const cycle = reduced || down ? 0 : Math.sin(t * 0.008 + side * 1.8);
+  const cycle = reduced || down ? 0 : Math.sin(t * 0.008 + side * 1.8) * (1 - lineup);
   const sway = Math.round(2 * cycle),
     bob = Math.round(cycle);
   const hair = side === 1 ? '#30223b' : '#392338',
@@ -192,6 +195,9 @@ export function drawFighter(ctx, side, x, y, pose, women, t, reduced, rect, bloc
     ctx.restore();
     return;
   }
+  // Narrow the stance when both corners step in for the decision.
+  ctx.save();
+  ctx.scale(1 - 0.23 * lineup, 1);
   // Bend at the waist. Keep the standing foot on the mat while the
   // leading leg swings through a kick or the feet alternate on entry.
   const lower = 13 * kneel + 17 * fall - 3 * kick;
@@ -243,18 +249,24 @@ export function drawFighter(ctx, side, x, y, pose, women, t, reduced, rect, bloc
   rect(-21, -7, 11, 2, deep);
   rect(-19, -7, 6, 1, light);
   ctx.restore();
+  ctx.restore();
   ctx.translate(0, -25 + lower);
   ctx.rotate(lean - (fall * Math.PI) / 2);
   ctx.translate(0, 25 + bob * (1 - fall));
+  const inside = insideArm(raise);
+  const relax = (guard, rest) => guard + lineup * (rest - guard);
   // Drive elbow and wrist independently from a high guard. The other
   // hand stays home until the second punch starts.
   arm(
     6,
     -38,
-    14 + 7 * jab + 8 * elbow + 4 * grab + cheer,
-    -29 - 13 * jab - 14 * elbow - 5 * grab - 19 * cheer + 5 * fall,
-    19 + 15 * jab - 10 * elbow + 2 * grab - 2 * cheer - 14 * fall,
-    -41 - sway * (1 - jab) - 5 * jab - 9 * elbow + 7 * grab - 5 * wrap - 18 * cheer + 21 * fall,
+    relax(14 + 7 * jab + 8 * elbow + 4 * grab + cheer, inside.elbowX),
+    relax(-29 - 13 * jab - 14 * elbow - 5 * grab - 19 * cheer + 5 * fall, inside.elbowY),
+    relax(19 + 15 * jab - 10 * elbow + 2 * grab - 2 * cheer - 14 * fall, inside.fistX),
+    relax(
+      -41 - sway * (1 - jab) - 5 * jab - 9 * elbow + 7 * grab - 5 * wrap - 18 * cheer + 21 * fall,
+      inside.fistY,
+    ),
     false,
   );
   polygon(
@@ -330,20 +342,23 @@ export function drawFighter(ctx, side, x, y, pose, women, t, reduced, rect, bloc
   rect(-10, -26 - bob, 18, 4, ink);
   rect(-9, -25 - bob, 16, 1, edge);
   rect(-9, -24 - bob, 16, 1, deep);
-  head(3 - 3 * cheer, -51);
+  head(3 - 3 * cheer, -51 + 2 * (lineup - raise));
   const guard = women ? -9 : -5;
   arm(
     -8 + 6 * cross + 4 * wrap,
     -38,
-    guard + (12 - guard) * cross + 9 * grab + 7 * wrap - (17 + guard) * cheer + 4 * fall,
-    -28 - 14 * cross - 2 * grab - 7 * wrap - 20 * cheer + 2 * fall,
-    (women ? 0 : 5) * (1 - cross - cheer - grab) +
-      33 * cross -
-      18 * cheer +
-      16 * grab +
-      11 * wrap -
-      3 * fall,
-    -38 + bob - 9 * cross - 20 * cheer + 2 * grab - 9 * wrap + 19 * fall - 10 * tap,
+    relax(guard + (12 - guard) * cross + 9 * grab + 7 * wrap - (17 + guard) * cheer + 4 * fall, -14),
+    relax(-28 - 14 * cross - 2 * grab - 7 * wrap - 20 * cheer + 2 * fall, -27),
+    relax(
+      (women ? 0 : 5) * (1 - cross - cheer - grab) +
+        33 * cross -
+        18 * cheer +
+        16 * grab +
+        11 * wrap -
+        3 * fall,
+      -12,
+    ),
+    relax(-38 + bob - 9 * cross - 20 * cheer + 2 * grab - 9 * wrap + 19 * fall - 10 * tap, -16),
     true,
   );
   ctx.restore();

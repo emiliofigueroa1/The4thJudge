@@ -41,7 +41,7 @@ test('impossible negative other strikes suppressed', () =>
 test('no saved score', () => assert.deepEqual(scores({}, 1), [null, null]));
 test('no category lead when data absent', () => assert.equal(biggestGap([{}, {}]), undefined));
 for (const [kind, technique, expected] of [
-  ['decision', 'split', 'scramble'],
+  ['decision', 'split', 'decision'],
   ['knockout', 'knee', 'kick'],
   ['knockout', 'head kick', 'kick'],
   ['knockout', 'elbow', 'elbow'],
