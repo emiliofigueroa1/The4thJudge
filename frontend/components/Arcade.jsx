@@ -118,18 +118,21 @@ function Duel({ fight, phase, done }) {
     const win = fight.decision ? fight.verdict?.winner_side : fight.official;
     const kit = fight.division.includes("Women's");
     const started = performance.now();
-    let handle,
-      previous = -1;
+    let handle;
+    // Keep idle work low, but let the exchange follow the display's frame
+    // clock. Preserve fractional frame time on high refresh rate displays.
+    const interval = 1000 / (phase === 'ready' ? 15 : 60);
+    let next = started;
     function draw(now) {
-      const elapsed = now - started;
-      const t = phase === 'ready' ? -(elapsed + 1) : phase === 'done' ? duration + elapsed : elapsed;
+      const elapsed = Math.max(0, now - started);
       if (phase === 'running' && (elapsed >= duration || reduced)) {
         done('done');
         return;
       }
-      if (previous < 0 || now - previous >= 1000 / (phase === 'ready' ? 10 : 24)) {
+      if (now + 0.5 >= next) {
+        const t = phase === 'ready' ? -(elapsed + 1) : phase === 'done' ? duration + elapsed : elapsed;
         paint(ctx, t, motion, win, kit, reduced);
-        previous = now;
+        next = started + (Math.floor((elapsed + 0.5) / interval) + 1) * interval;
       }
       if (!reduced) handle = requestAnimationFrame(draw);
     }
@@ -139,8 +142,8 @@ function Duel({ fight, phase, done }) {
   return (
     <canvas
       className="duel"
-      width="184"
-      height="88"
+      width="552"
+      height="264"
       ref={ref}
       aria-label="Two fictional arcade fighters in red and blue"
       role="img"

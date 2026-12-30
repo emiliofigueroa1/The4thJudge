@@ -27,7 +27,7 @@ const palettes = [
   ],
 ];
 
-export function drawFighter(ctx, side, x, y, pose, angle, women, t, reduced, rect, block, line) {
+export function drawFighter(ctx, side, x, y, pose, women, t, reduced, rect, block, line) {
   const [deep, fold, cloth, light, edge, shadow, shade, skin, lit, shine] = palettes[side - 1];
   // Horizontal integer spans keep the silhouette sharp on the 184 x 88 stage.
   function polygon(c, ...v) {
@@ -43,11 +43,8 @@ export function drawFighter(ctx, side, x, y, pose, angle, women, t, reduced, rec
       for (let k = 0; k < hits.length; k += 2) rect(hits[k], row, hits[k + 1] - hits[k], 1, c);
     }
   }
-  const up = pose === 'cheer',
-    kick = pose === 'kick',
-    hit = pose === 'hit',
-    grab = pose === 'grab',
-    down = pose === 'down';
+  const { jab, cross, kick, elbow, grab, wrap, turn, tap, cheer, stride, kneel, fall, lean } = pose;
+  const down = fall >= 0.94;
   const cycle = reduced || down ? 0 : Math.sin(t * 0.008 + side * 1.8);
   const sway = Math.round(2 * cycle),
     bob = Math.round(cycle);
@@ -172,8 +169,10 @@ export function drawFighter(ctx, side, x, y, pose, angle, women, t, reduced, rec
     ctx.restore();
   }
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(y));
-  ctx.scale(side === 1 ? 1 : -1, 1);
+  ctx.translate(x, y);
+  const facing = turn > 0.5 ? -1 : 1;
+  const pivot = 1 - 0.3 * Math.sin(turn * Math.PI);
+  ctx.scale((side === 1 ? 1 : -1) * facing * pivot, 1);
   if (down) {
     foot(21, -1, 1);
     line(-4, -7, 21, -5, 11, ink);
@@ -189,18 +188,41 @@ export function drawFighter(ctx, side, x, y, pose, angle, women, t, reduced, rec
     ctx.rotate(-Math.PI / 2);
     head(0, 0);
     ctx.restore();
-    arm(-17, -8, -11, -5, -4, -4, true);
+    arm(-17, -8, -11, -5, -4, -4 - 12 * tap, true);
     ctx.restore();
     return;
   }
-  if (angle) ctx.rotate(angle);
-  if (kick) {
-    foot(29, -31, 1);
-    line(1, -25, 27, -34, 13, ink);
-    line(1, -25, 27, -34, 10, fold);
-    line(2, -27, 27, -36, 5, cloth);
-    line(2, -29, 26, -38, 2, light);
+  // Bend at the waist. Keep the standing foot on the mat while the
+  // leading leg swings through a kick or the feet alternate on entry.
+  const lower = 13 * kneel + 17 * fall - 3 * kick;
+  function leg(rotation, lift, ankle) {
+    ctx.translate(0, -25 + lower);
+    ctx.rotate(rotation);
+    // Anchor the supporting ankle even as the hips drop or a step widens.
+    const length = (25 - lower - lift - ankle * Math.sin(rotation)) / Math.cos(rotation);
+    ctx.scale(1, Math.max(0.12, length / 25));
+    ctx.translate(0, 25);
+  }
+  ctx.save();
+  if (kick > 0.03) {
+    // Chamber the knee first, then extend the shin on contact.
+    const kneeX = 15 + 3 * kick,
+      kneeY = -15 - 20 * kick - 8 * Math.sin(kick * Math.PI);
+    const ankleX = 16 + 15 * kick * kick,
+      ankleY = -4 - 37 * kick;
+    for (const [width, color] of [
+      [13, ink],
+      [11, fold],
+      [8, cloth],
+    ]) {
+      line(1, -22 + lower, kneeX, kneeY, width, color);
+      line(kneeX, kneeY, ankleX, ankleY, width, color);
+    }
+    line(4, -25 + lower, kneeX, kneeY - 3, 2, light);
+    line(kneeX, kneeY - 3, ankleX, ankleY - 3, 2, light);
+    foot(ankleX, ankleY + 3, 1);
   } else {
+    leg(-0.24 * stride, 6 * Math.max(stride, 0), 16);
     foot(16, 0, 1);
     polygon(ink, -6, -26, 7, -26, 20, -19, 22, -14, 20, -5, 10, -4, 9, -12, -4, -14);
     polygon(fold, -4, -25, 7, -25, 19, -18, 20, -14, 19, -6, 11, -6, 10, -13, -4, -16);
@@ -209,6 +231,9 @@ export function drawFighter(ctx, side, x, y, pose, angle, women, t, reduced, rec
     rect(12, -8, 7, 2, deep);
     rect(17, -13, 2, 4, cloth);
   }
+  ctx.restore();
+  ctx.save();
+  leg(0.24 * stride, 6 * Math.max(-stride, 0), -17);
   foot(-17, 0, -1);
   polygon(ink, -10, -27, 6, -26, 5, -19, -5, -13, -10, -4, -23, -4, -21, -11, -20, -15, -15, -17);
   polygon(cloth, -9, -26, 4, -25, 3, -20, -6, -14, -11, -5, -21, -6, -20, -14, -14, -16);
@@ -217,14 +242,19 @@ export function drawFighter(ctx, side, x, y, pose, angle, women, t, reduced, rec
   polygon(light, -20, -8, -15, -10, -18, -7);
   rect(-21, -7, 11, 2, deep);
   rect(-19, -7, 6, 1, light);
-  ctx.translate(hit ? 2 : 0, bob);
+  ctx.restore();
+  ctx.translate(0, -25 + lower);
+  ctx.rotate(lean - (fall * Math.PI) / 2);
+  ctx.translate(0, 25 + bob * (1 - fall));
+  // Drive elbow and wrist independently from a high guard. The other
+  // hand stays home until the second punch starts.
   arm(
     6,
     -38,
-    up ? 15 : hit ? 18 : grab ? 20 : 14,
-    up ? -48 : hit ? -40 : grab ? -34 : -29,
-    up ? 17 : hit ? 33 : grab ? 24 : 19,
-    up ? -59 : hit ? -43 : grab ? -40 : -41 - sway,
+    14 + 7 * jab + 8 * elbow + 4 * grab + cheer,
+    -29 - 13 * jab - 14 * elbow - 5 * grab - 19 * cheer + 5 * fall,
+    19 + 15 * jab - 10 * elbow + 2 * grab - 2 * cheer - 14 * fall,
+    -41 - sway * (1 - jab) - 5 * jab - 9 * elbow + 7 * grab - 5 * wrap - 18 * cheer + 21 * fall,
     false,
   );
   polygon(
@@ -300,14 +330,20 @@ export function drawFighter(ctx, side, x, y, pose, angle, women, t, reduced, rec
   rect(-10, -26 - bob, 18, 4, ink);
   rect(-9, -25 - bob, 16, 1, edge);
   rect(-9, -24 - bob, 16, 1, deep);
-  head(up ? 0 : 3, -51);
+  head(3 - 3 * cheer, -51);
+  const guard = women ? -9 : -5;
   arm(
-    -8,
+    -8 + 6 * cross + 4 * wrap,
     -38,
-    up ? -17 : grab ? 1 : women ? -9 : -5,
-    up ? -48 : grab ? -31 : -28,
-    up ? -18 : grab ? 13 : women ? 0 : 5,
-    up ? -58 : grab ? -34 : (women ? -40 : -38) + bob,
+    guard + (12 - guard) * cross + 9 * grab + 7 * wrap - (17 + guard) * cheer + 4 * fall,
+    -28 - 14 * cross - 2 * grab - 7 * wrap - 20 * cheer + 2 * fall,
+    (women ? 0 : 5) * (1 - cross - cheer - grab) +
+      33 * cross -
+      18 * cheer +
+      16 * grab +
+      11 * wrap -
+      3 * fall,
+    -38 + bob - 9 * cross - 20 * cheer + 2 * grab - 9 * wrap + 19 * fall - 10 * tap,
     true,
   );
   ctx.restore();
